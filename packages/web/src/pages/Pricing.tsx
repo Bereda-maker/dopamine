@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { PLANS, DIFFICULTY, TEMPLATES } from '@dopamine/core';
+import { Icon } from '../icons';
+import { get, post, useAsync } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { Spot } from '../motion';
+import { Async, Badge, Button, ConfirmDialog, LinkButton, Notice, usePageTitle, useAction } from '../ui';
+
+export const priceLabel = (c: number | null | undefined) => (c == null ? 'Price to be announced' : `${new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(c / 100)} per month`);
+const f = PLANS.FREE, p = PLANS.PREMIUM;
+const nFree = TEMPLATES.filter((t) => t.tier === 'FREE').length, nPrem = TEMPLATES.filter((t) => t.tier === 'PREMIUM').length;
+const hardest = (pl: typeof f) => DIFFICULTY[pl.difficulties.at(-1)!].label;
+
+type Billing = { mode: 'test' | 'disabled'; priceCents: number | null };
+/** Free vs Premium for creators. Players always play for free. */
+export function PricingPlans({ billing, plan, role, onChanged }: { billing: Billing; plan: 'FREE' | 'PREMIUM' | null; role: 'guest' | 'player' | 'creator'; onChanged?: () => void }) {
+  const { run, busy } = useAction(); const [cancel, setCancel] = useState(false); const { me } = useAuth();
+  const sub = useAsync(() => (role === 'creator' ? get('/creator/subscription') : Promise.resolve(null)), [role, plan]);
+  const rows = (pl: typeof f, on: boolean[]) => [
+    [`${pl.generationsPerMonth} prompt generations each month`, true], [`${pl.activeGames} active games`, true],
+    [`Up to ${hardest(pl)} difficulty`, true], [`Up to ${pl.maxTurns} turns and ${pl.maxNodes} intersections per map`, true],
+    [`${pl.premiumTemplates ? `All ${nFree + nPrem}` : nFree} prompt templates`, true],
+    ['Test rooms, review, publishing and analytics', true], ['Same discovery, review order and creator fund as every creator', true],
+  ].map(([t], i) => [t as string, on[i] ?? true] as const);
+  return (
+    <div className="stack">
+      <div className="plans">
+        <Spot className="plan"><div className="stack-sm"><h3>Free</h3><div className="price">€0</div><p className="text2">Everything you need to make and publish your first games.</p></div>
+          <ul>{rows(f, []).map(([t]) => <li key={t}><Icon name="check" size={18} /><span>{t}</span></li>)}<li className="off"><Icon name="x" size={18} /><span>Hard and Expert difficulty, Premium prompt templates</span></li></ul>
+          <div>{role === 'guest' ? <LinkButton to="/auth?next=/create" block>Sign in to start</LinkButton> : role === 'player' ? <LinkButton to="/creator/apply" block variant="primary">Apply as a creator</LinkButton> : plan === 'FREE' ? <Badge tone="brand">Your current plan</Badge> : <span className="small muted">Included with every creator account</span>}</div></Spot>
+        <Spot className="plan featured"><div className="stack-sm"><div className="row between"><h3>Premium</h3><Badge tone="brand">More room to create</Badge></div><div className="price">{billing.priceCents == null ? <span style={{ fontSize: '1.5rem' }}>{priceLabel(null)}</span> : priceLabel(billing.priceCents)}</div><p className="text2">More generations, harder games and the full prompt library.</p></div>
+          <ul>{rows(p, []).map(([t]) => <li key={t}><Icon name="check" size={18} /><span>{t}</span></li>)}</ul>
+          <div className="stack-sm">
+            {role === 'creator' && plan === 'PREMIUM' ? (
+              <><Badge tone="success">Your current plan</Badge>{sub.data?.subscription?.currentPeriodEnd && <p className="small muted">{sub.data.subscription.canceledAt ? 'Premium ends on' : 'Current period ends on'} {new Date(sub.data.subscription.currentPeriodEnd).toLocaleDateString()}</p>}
+                {!sub.data?.subscription?.canceledAt && <Button variant="ghost" onClick={() => setCancel(true)}>Cancel Premium</Button>}</>
+            ) : role === 'creator' ? (
+              billing.mode === 'test' ? <Button variant="primary" size="lg" block loading={busy} onClick={async () => { const r = await run(() => post('/creator/subscription/upgrade'), 'Premium is on. Test mode: no payment was taken.'); if (r) onChanged?.(); }}>Switch to Premium (test mode)</Button>
+                : <><Button variant="primary" size="lg" block disabled>Premium opens soon</Button><p className="small muted">Billing is not connected yet, so nothing can be purchased today.</p></>
+            ) : role === 'guest' ? <LinkButton to="/auth?next=/create" block variant="primary">Sign in to start</LinkButton> : <LinkButton to="/creator/apply" block variant="primary">Apply as a creator first</LinkButton>}
+          </div></Spot>
+      </div>
+      {billing.mode === 'test' && <Notice tone="warning"><b>Test mode.</b> Switching to Premium does not take any payment. It exists so the plan limits can be tried end to end.</Notice>}
+      <p className="text2" style={{ maxWidth: '70ch' }}>Players always play for free. Plans only change the creator tools above. They never change how games are ranked, which games are reviewed first, or how the creator fund is shared.</p>
+      {cancel && <ConfirmDialog title="Cancel Premium?" body="You keep Premium until the end of the current period. After that your account returns to Free, and games larger than the Free limits can no longer be edited or submitted." confirmLabel="Cancel Premium" danger onConfirm={async () => { await post('/creator/subscription/cancel'); onChanged?.(); sub.reload(); }} onClose={() => setCancel(false)} />}
+      <span hidden>{me?.id}</span>
+    </div>
+  );
+}
+
+export default function Plans() {
+  usePageTitle('Plans'); const s = useAsync(() => get('/creator/subscription'), []);
+  return (
+    <div className="stack-lg"><h1>Plans</h1>
+      <Async state={s}>{(d) => (
+        <>
+          <div className="stats card"><div className="stat"><span className="small muted">Plan</span><b>{d.plan === 'PREMIUM' ? 'Premium' : 'Free'}</b></div><div className="stat"><span className="small muted">Generations left this month</span><b className="num">{d.usage.generationsLeft} / {d.usage.generationsLimit}</b></div><div className="stat"><span className="small muted">Active games</span><b className="num">{d.usage.activeGames} / {d.usage.activeGamesLimit}</b></div></div>
+          <PricingPlans billing={d.billing} plan={d.plan} role="creator" onChanged={s.reload} />
+        </>)}</Async>
+    </div>
+  );
+}

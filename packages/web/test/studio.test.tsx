@@ -1,0 +1,272 @@
+import { useState } from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { checkPrompt, TEMPLATES } from '@dopamine/core';
+import { AuthProvider } from '../src/lib/auth';
+import { KineticHeadline, Marquee } from '../src/motion';
+import PromptsHome, { PromptCard, TemplateDialog } from '../src/pages/Prompts';
+import { AcademyGuide, AcademyHome } from '../src/pages/Academy';
+import { PlayerShell } from '../src/Shell';
+import { MapPreview } from '../src/art';
+import { applyTheme } from '../src/lib/theme';
+import { Route, Routes } from 'react-router-dom';
+import { PricingPlans } from '../src/pages/Pricing';
+import { composePrompt, GUIDE, PromptComposer } from '../src/pages/PromptStudio';
+import { ToastProvider } from '../src/ui';
+
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+const billing = (mode: 'test' | 'disabled', priceCents: number | null = null) => ({ mode, priceCents });
+const wrap = (ui: React.ReactNode) => render(<MemoryRouter><AuthProvider><ToastProvider>{ui}</ToastProvider></AuthProvider></MemoryRouter>);
+const studio = (o: Record<string, any> = {}) => ({
+  plan: 'FREE', usage: { generationsLeft: 4, generationsLimit: 5, generationsUsed: 1, activeGames: 0, activeGamesLimit: 2 },
+  difficulties: [{ id: 'EASY', label: 'Easy', description: '3 turns', allowed: true }, { id: 'STANDARD', label: 'Standard', description: '3 turns', allowed: true }, { id: 'HARD', label: 'Hard', description: '4 turns', allowed: false }, { id: 'EXPERT', label: 'Expert', description: '5 turns', allowed: false }],
+  templates: [], ...o,
+});
+const GOOD = 'A night market full of narrow lanes. One friend drives, the other navigates and calls out which shutters close, so together they escape through the exit before the gate drops.';
+function Host({ s = studio(), initial = '', onSpec = vi.fn() }: { s?: any; initial?: string; onSpec?: any }) {
+  const [p, setP] = useState(initial);
+  return <PromptComposer studio={s} prompt={p} setPrompt={setP} setTemplateId={() => {}} onSpec={onSpec} />;
+}
+const mockFetch = (fn: (url: string, init?: RequestInit) => { status?: number; body: unknown }) => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => { const r = fn(url, init); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }));
+
+describe('prompt composer', () => {
+  it('every guided combination produces a prompt that passes validation', () => {
+    for (const setting of GUIDE.SETTINGS) for (const tone of GUIDE.TONES) for (const obstacle of GUIDE.OBSTACLES) for (const goal of GUIDE.GOALS) {
+      const r = checkPrompt(composePrompt({ setting, tone, obstacle, goal })); if (!r.ok || r.score < 85) throw new Error(`${setting} / ${tone} / ${obstacle} / ${goal}: ${JSON.stringify(r.issues)} ${r.score}`);
+    }
+  });
+  it('blocks generation for an invalid prompt and explains why, then enables it for a good one', () => {
+    wrap(<Host initial="Two friends win real money cash prizes by reaching the dock" />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/Prizes and money are set by the platform/);
+    expect(screen.getByRole('button', { name: /Generate my game/ })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Describe your game'), { target: { value: GOOD } });
+    expect(screen.getByRole('button', { name: /Generate my game/ })).toBeEnabled();
+    expect(screen.getByRole('meter', { name: 'Brief quality' })).toHaveAttribute('aria-valuenow', '100');
+  });
+  it('shows what is missing using text, not just colour', () => {
+    wrap(<Host initial="Something fun with cars and stuff for people." />);
+    expect(screen.getByText(/Place:/).textContent).toMatch(/not mentioned yet/);
+    expect(screen.getByRole('meter', { name: 'Brief quality' })).toHaveAttribute('aria-valuenow', '40');
+  });
+  it('helps write a prompt from choices', () => {
+    wrap(<Host />);
+    fireEvent.click(screen.getByRole('button', { name: /Help me write it/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write my prompt from these' }));
+    expect((screen.getByLabelText('Describe your game') as HTMLTextAreaElement).value).toMatch(/Two friends cooperate/);
+    expect(screen.getByRole('button', { name: /Generate my game/ })).toBeEnabled();
+  });
+  it('locked difficulties explain Premium instead of silently failing', () => {
+    wrap(<Host initial={GOOD} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Hard/ }));
+    expect(screen.getByRole('dialog', { name: 'This is part of Premium' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See plans' })).toHaveAttribute('href', '/creator/plans');
+    expect(screen.getByRole('radio', { name: /Standard/ })).toHaveAttribute('aria-checked', 'true');
+  });
+  it('replaces the generate button with an upgrade path when the quota is used up', () => {
+    wrap(<Host initial={GOOD} s={studio({ usage: { generationsLeft: 0, generationsLimit: 5, generationsUsed: 5, activeGames: 0, activeGamesLimit: 2 } })} />);
+    expect(screen.queryByRole('button', { name: /Generate my game/ })).toBeNull();
+    expect(screen.getByRole('link', { name: 'See Premium' })).toBeInTheDocument();
+  });
+  it('sends the difficulty and hands the validated spec back', async () => {
+    const onSpec = vi.fn(); let sent: any;
+    mockFetch((url, init) => { sent = JSON.parse(String(init?.body)); return { body: { spec: { meta: { title: 'X' } }, provider: 'offline-template', usage: {} } }; });
+    wrap(<Host initial={GOOD} onSpec={onSpec} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Easy/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Generate my game/ }));
+    await waitFor(() => expect(onSpec).toHaveBeenCalled());
+    expect(sent).toMatchObject({ prompt: GOOD, difficulty: 'EASY' });
+  });
+  it('turns a server plan-limit response into an upgrade prompt, and server prompt errors into readable messages', async () => {
+    mockFetch(() => ({ status: 402, body: { error: { code: 'PLAN_LIMIT', message: 'Hard difficulty is part of the Premium plan.' } } }));
+    wrap(<Host initial={GOOD} />);
+    fireEvent.click(screen.getByRole('button', { name: /Generate my game/ }));
+    expect(await screen.findByRole('dialog', { name: 'This is part of Premium' })).toHaveTextContent('Hard difficulty is part of the Premium plan.');
+  });
+  it('shows a generation failure with the reasons and offers another try', async () => {
+    mockFetch(() => ({ status: 422, body: { error: { code: 'AI_INVALID', message: 'The generated game did not pass validation. Nothing was used from your quota.', details: ['map is not winnable'] } } }));
+    wrap(<Host initial={GOOD} />);
+    fireEvent.click(screen.getByRole('button', { name: /Generate my game/ }));
+    expect(await screen.findByText(/Nothing was used from your quota/)).toBeInTheDocument();
+    expect(screen.getByText('map is not winnable')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Generate my game/ })).toBeEnabled();
+  });
+});
+
+describe('pricing plans', () => {
+  it('tells guests to sign in and creators-to-be to apply', () => {
+    const { unmount } = wrap(<PricingPlans billing={billing('disabled')} plan={null} role="guest" />);
+    expect(screen.getAllByRole('link', { name: 'Sign in to start' }).length).toBe(2); unmount();
+    wrap(<PricingPlans billing={billing('disabled')} plan={null} role="player" />);
+    expect(screen.getByRole('link', { name: 'Apply as a creator' })).toBeInTheDocument();
+  });
+  it('never offers a purchase when billing is not connected, and does not invent a price', () => {
+    mockFetch(() => ({ body: { subscription: null } }));
+    wrap(<PricingPlans billing={billing('disabled')} plan="FREE" role="creator" />);
+    expect(screen.getByRole('button', { name: 'Premium opens soon' })).toBeDisabled();
+    expect(screen.getByText('Price to be announced')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/[€$]\s?\d+\s*per month/);
+  });
+  it('labels test mode clearly and says no payment is taken', () => {
+    mockFetch(() => ({ body: { subscription: null } }));
+    wrap(<PricingPlans billing={billing('test', 900)} plan="FREE" role="creator" />);
+    expect(screen.getByRole('button', { name: /Switch to Premium \(test mode\)/ })).toBeEnabled();
+    expect(screen.getByText(/does not take any payment/)).toBeInTheDocument();
+    expect(screen.getByText(/9[.,]00/)).toBeInTheDocument();
+  });
+  it('states that plans never affect ranking, review order or the fund', () => {
+    wrap(<PricingPlans billing={billing('disabled')} plan={null} role="guest" />);
+    expect(screen.getByText(/never change how games are ranked/)).toBeInTheDocument();
+  });
+});
+
+describe('landing page and motion', () => {
+  it('KineticHeadline exposes one readable heading to screen readers', () => {
+    render(<KineticHeadline lines={['Make a game.', 'Send a link.']} />);
+    expect(screen.getByRole('heading', { name: 'Make a game. Send a link.' })).toBeInTheDocument();
+  });
+  it('Marquee hides its duplicate copy from assistive tech and pauses nothing important', () => {
+    wrap(<Marquee label="Games"><a href="/x">One</a></Marquee>);
+    expect(screen.getAllByText('One').length).toBe(2);
+    expect(document.querySelector('[aria-hidden="true"] a')).toBeTruthy();
+  });
+  it('Marquee becomes a plain scrollable row when the player asked for less motion', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {}, media: q }));
+    wrap(<Marquee label="Games"><a href="/x">One</a></Marquee>);
+    expect(screen.getAllByText('One').length).toBe(1);
+    expect(screen.getByRole('region', { name: 'Games' })).toHaveClass('static');
+  });
+});
+
+const tplData = (over: (t: any) => any = (x) => x) => TEMPLATES.map((x, i) => over({ ...x, uses: 0, locked: x.tier === 'PREMIUM', prompt: x.tier === 'PREMIUM' ? null : x.prompt }));
+const countLine = () => document.querySelector('.filters p[role="status"]') as HTMLElement;
+const mockLibrary = (templates = tplData(), me = false) => mockFetch((url) => url.startsWith('/api/me') ? (me ? { body: { me: {} } } : { status: 401, body: {} }) : url.startsWith('/api/prompt-templates') ? { body: { templates, billing: billing('disabled'), plans: {} } } : { body: {} });
+
+describe('prompt library page', () => {
+  it('shows the hero, a real prompt count, the three tabs and category chips', async () => {
+    mockLibrary(); wrap(<PromptsHome />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Make your next game in minutes' })).toBeInTheDocument();
+    expect(await screen.findByText(`${TEMPLATES.length} ready-to-use game prompts`)).toBeInTheDocument();
+    for (const n of ['Featured', 'Popular', 'Recent']) expect(screen.getByRole('tab', { name: n })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mystery' })).toBeInTheDocument();
+    expect(document.querySelector('a.cta-lg')).toHaveAttribute('href', '#pricing');
+    expect(screen.getByRole('link', { name: 'Play a game' })).toHaveAttribute('href', '/explore');
+  });
+  it('pages through the library and says how many are left', async () => {
+    mockLibrary(); wrap(<PromptsHome />);
+    expect(await screen.findByRole('button', { name: new RegExp(`Show more \\(${TEMPLATES.length - 18} left\\)`) })).toBeInTheDocument();
+    expect(screen.getAllByRole('article').length).toBe(18);
+    fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+    expect(screen.getAllByRole('article').length).toBe(36);
+  });
+  it('filters by Free, Premium, category and search, and recovers from no results', async () => {
+    mockLibrary(); wrap(<PromptsHome />);
+    await screen.findByRole('button', { name: 'Premium' });
+    fireEvent.click(screen.getByRole('button', { name: 'Premium' }));
+    expect(countLine()).toHaveTextContent(`${TEMPLATES.filter((t) => t.tier === 'PREMIUM').length} prompts`);
+    fireEvent.click(screen.getByRole('button', { name: 'Free' }));
+    expect(countLine()).toHaveTextContent(`${TEMPLATES.filter((t) => t.tier === 'FREE').length} prompts`);
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    fireEvent.change(screen.getByLabelText('Search prompts'), { target: { value: 'airport' } });
+    expect(screen.getAllByRole('article').length).toBe(1);
+    fireEvent.change(screen.getByLabelText('Search prompts'), { target: { value: 'zzzzqqq' } });
+    expect(screen.getByText('No prompts match')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getAllByRole('article').length).toBe(18);
+  });
+  it('Popular uses real usage counts and is honest when there are none', async () => {
+    mockLibrary(tplData((t) => (t.id === 'carnival-dash' ? { ...t, uses: 7 } : t))); wrap(<PromptsHome />);
+    await screen.findByRole('tab', { name: 'Popular' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Popular' }));
+    expect(screen.getAllByRole('article')[0]).toHaveTextContent('Carnival Dash');
+    expect(screen.getByText('7 games generated from this')).toBeInTheDocument();
+  });
+  it('Popular says so when nothing has been generated yet', async () => {
+    mockLibrary(); wrap(<PromptsHome />);
+    await screen.findByRole('tab', { name: 'Popular' }); fireEvent.click(screen.getByRole('tab', { name: 'Popular' }));
+    expect(countLine()).toHaveTextContent(/no games generated yet/);
+  });
+  it('Recent lists the newest additions first', async () => {
+    mockLibrary(); wrap(<PromptsHome />);
+    await screen.findByRole('tab', { name: 'Recent' }); fireEvent.click(screen.getByRole('tab', { name: 'Recent' }));
+    expect(screen.getAllByRole('article')[0]).toHaveTextContent(TEMPLATES.at(-1)!.title);
+  });
+});
+
+describe('prompt cards', () => {
+  const free = () => ({ ...TEMPLATES.find((t) => t.tier === 'FREE')!, uses: 0, locked: false, prompt: TEMPLATES.find((t) => t.tier === 'FREE')!.prompt }) as any;
+  const prem = () => ({ ...TEMPLATES.find((t) => t.tier === 'PREMIUM')!, uses: 0, locked: true, prompt: null }) as any;
+  it('copies a free prompt to the clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined); vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    wrap(<PromptCard t={free()} onOpen={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /Copy prompt/ }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(free().prompt));
+    expect(await screen.findByText('Prompt copied')).toBeInTheDocument();
+  });
+  it('locked cards offer Go Premium instead of Copy, and never contain the prompt', () => {
+    const t = prem(); const real = TEMPLATES.find((x) => x.id === t.id)!;
+    wrap(<PromptCard t={t} onOpen={() => {}} />);
+    expect(screen.queryByRole('button', { name: /Copy prompt/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Go Premium/ })).toHaveAttribute('href', '/prompts#pricing');
+    expect(document.body.textContent).not.toContain(real.prompt);
+    expect(screen.getByRole('button', { name: new RegExp(`${t.title} \\(Premium\\)`) })).toBeInTheDocument();
+  });
+  it('the dialog shows tuning facts, and for locked prompts hides the text and links to pricing', () => {
+    const t = prem(); const real = TEMPLATES.find((x) => x.id === t.id)!;
+    wrap(<TemplateDialog t={t} onClose={() => {}} />);
+    expect(screen.getByRole('dialog', { name: t.title })).toBeInTheDocument();
+    expect(screen.getByText('Seconds per turn')).toBeInTheDocument(); expect(screen.getByText('Map style')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain(real.prompt);
+    expect(screen.getByRole('link', { name: /Go Premium/ })).toBeInTheDocument();
+  });
+  it('the dialog for a free prompt shows the full text and lets a guest sign in to use it', () => {
+    wrap(<TemplateDialog t={free()} onClose={() => {}} />);
+    expect(screen.getByLabelText('Prompt text')).toHaveTextContent(free().prompt.slice(0, 40));
+    expect(screen.getByRole('button', { name: 'Use in Prompt Studio' })).toBeInTheDocument();
+  });
+});
+
+describe('map preview', () => {
+  const t = { id: 'harbor-rush', difficulty: 'EASY' as const, layout: 'corridor' as const, density: 1 };
+  it('is a still image until it plays, then animates the car along the route', () => {
+    const { container, rerender } = render(<MapPreview tpl={t} playing={false} />);
+    expect(screen.getByRole('img', { name: /corridor map layout/ })).toBeInTheDocument();
+    expect(container.querySelector('animateMotion')).toBeNull();
+    rerender(<MapPreview tpl={t} playing />);
+    expect(container.querySelector('animateMotion')).not.toBeNull();
+  });
+  it('is deterministic per template', () => {
+    const a = render(<MapPreview tpl={t} playing={false} />).container.innerHTML; const b = render(<MapPreview tpl={t} playing={false} />).container.innerHTML;
+    expect(a).toBe(b);
+  });
+});
+
+describe('header, academy and theme', () => {
+  it('has the Games | Prompts toggle, a NEW badge on Academy, Submit and Sign up for visitors', async () => {
+    mockFetch((url) => (url.startsWith('/api/me') ? { status: 401, body: {} } : { body: {} }));
+    render(<MemoryRouter initialEntries={['/prompts']}><AuthProvider><ToastProvider><Routes><Route element={<PlayerShell />}><Route path="prompts" element={<p>page</p>} /></Route></Routes></ToastProvider></AuthProvider></MemoryRouter>);
+    const group = screen.getByRole('group', { name: 'Library' });
+    expect(group.querySelector('a[href="/prompts"]')).toHaveAttribute('aria-current', 'page');
+    expect(group.querySelector('a[href="/"]')).not.toHaveAttribute('aria-current');
+    expect(screen.getAllByText('NEW').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'Submit' })[0]).toHaveAttribute('href', '/auth?next=%2Fcreator%2Fapply');
+    expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/auth?mode=up');
+    expect(screen.queryByRole('navigation', { name: 'Primary' }) && document.querySelector('.bottom-nav')).toBeNull(); // no bottom bar for visitors
+  });
+  it('Academy lists the guides and each guide renders its content', () => {
+    const { unmount } = render(<MemoryRouter><AcademyHome /></MemoryRouter>);
+    expect(screen.getAllByRole('link', { name: /min read/ }).length).toBeGreaterThanOrEqual(6); unmount();
+    render(<MemoryRouter initialEntries={['/academy/the-quality-meter']}><Routes><Route path="/academy/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: 'How the quality meter works' })).toBeInTheDocument();
+    expect(screen.getByText(/starts at 40/)).toBeInTheDocument();
+  });
+  it('Academy shows a way out for an unknown guide', () => {
+    render(<MemoryRouter initialEntries={['/academy/nope']}><Routes><Route path="/academy/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
+    expect(screen.getByText('We could not find that guide')).toBeInTheDocument();
+  });
+  it('theme: dark by default, light on request, device preference when asked', () => {
+    applyTheme('DARK'); expect(document.documentElement.dataset.theme).toBe('dark');
+    applyTheme('LIGHT'); expect(document.documentElement.dataset.theme).toBe('light');
+    applyTheme('SYSTEM'); expect(document.documentElement.dataset.theme).toBeUndefined(); applyTheme('DARK');
+  });
+});

@@ -1,0 +1,103 @@
+import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Icon } from './icons';
+import { useAuth } from './lib/auth';
+import { Avatar, Button, IconButton, LinkButton, Logo, Menu, SearchBox, Skeleton } from './ui';
+
+function SubmitLink({ className, onClick }: { className?: string; onClick?: () => void }) {
+  const { me } = useAuth();
+  const to = !me ? '/auth?next=%2Fcreator%2Fapply' : me.roles.includes('creator') ? '/creator/studio' : '/creator/apply';
+  return <Link to={to} className={className} onClick={onClick}>Submit</Link>;
+}
+
+export function PlayerShell() {
+  const { me, logout } = useAuth(); const unread = me?.unreadNotifications ?? 0; const { pathname } = useLocation();
+  const onPrompts = pathname.startsWith('/prompts') || pathname.startsWith('/academy') || (!me && pathname === '/');
+  const studio = me?.roles.includes('creator') ? '/creator/studio' : '/prompts';
+  const nav = [{ to: '/', label: 'Home', icon: 'home', end: true }, { to: '/explore', label: 'Explore', icon: 'compass' }, { to: '/following', label: 'Following', icon: 'heart' }, { to: '/activity', label: 'Activity', icon: 'bell' }];
+  return (
+    <div className="app">
+      <a href="#main" className="skip">Skip to content</a>
+      <header className="header">
+        <Logo />
+        <div className="seg" role="group" aria-label="Library"><Link to="/" className={!onPrompts ? 'on' : ''} aria-current={!onPrompts ? 'page' : undefined}>Games</Link><Link to="/prompts" className={onPrompts ? 'on' : ''} aria-current={onPrompts ? 'page' : undefined}>Prompts</Link></div>
+        <nav className="nav-top hide-sm" aria-label="Primary">
+          {me && <NavLink to="/following" className="nav-link">Following</NavLink>}
+          <NavLink to={studio} className="nav-link">Studio</NavLink>
+          <NavLink to="/academy" className="nav-link">Academy<span className="nav-badge">NEW</span></NavLink>
+          <Link to="/prompts#pricing" className="nav-link">Pricing</Link>
+          <SubmitLink className="nav-link" />
+          <NavLink to="/help" className="nav-link">Help</NavLink>
+        </nav>
+        <div className="header-spacer" />
+        <span className="hide-xxs"><IconButton icon="search" label="Search games" to="/explore?focus=1" /></span>
+        <span className="only-sm"><Menu trigger={({ toggle, open }) => <button className="icon-btn" onClick={toggle} aria-label="Menu" aria-haspopup="menu" aria-expanded={open}><Icon name="menu" /></button>}>
+          {(close) => (<>
+            {me && <Link to="/following" role="menuitem" onClick={close}>Following</Link>}
+            <Link to={studio} role="menuitem" onClick={close}>Studio</Link><Link to="/academy" role="menuitem" onClick={close}>Academy <span className="nav-badge">NEW</span></Link>
+            <Link to="/prompts#pricing" role="menuitem" onClick={close}>Pricing</Link><SubmitLink onClick={close} /><Link to="/help" role="menuitem" onClick={close}>Help</Link>
+            {!me && <><Link to="/auth" role="menuitem" onClick={close}>Sign in</Link><Link to="/auth?mode=up" role="menuitem" onClick={close}><b>Sign up</b></Link></>}
+          </>)}
+        </Menu></span>
+        {me ? (
+          <>
+            <IconButton icon="bell" label="Notifications" to="/activity" badge={unread} />
+            <Menu trigger={({ toggle, open }) => <button className="icon-btn" onClick={toggle} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}><Avatar name={me.profile.displayName} color={me.profile.avatarColor} size={36} /></button>}>
+              {(close) => (
+                <>
+                  <div style={{ padding: '8px 12px' }}><b>{me.profile.displayName}</b><div className="tiny muted">@{me.username}</div></div>
+                  <Link to="/me" role="menuitem" onClick={close}><Icon name="user" size={18} />Profile</Link>
+                  <Link to="/saved" role="menuitem" onClick={close}><Icon name="bookmark" size={18} />Saved games</Link>
+                  <Link to="/settings" role="menuitem" onClick={close}><Icon name="settings" size={18} />Settings</Link>
+                  {me.roles.includes('creator') ? <Link to="/creator/studio" role="menuitem" onClick={close}><Icon name="wand" size={18} />Prompt Studio</Link> : <Link to="/creator/apply" role="menuitem" onClick={close}><Icon name="wand" size={18} />Become a creator</Link>}
+                  {(me.roles.includes('admin') || me.roles.includes('moderator')) && <Link to="/admin" role="menuitem" onClick={close}><Icon name="shield" size={18} />Admin</Link>}
+                  <Link to="/help" role="menuitem" onClick={close}><Icon name="info" size={18} />Help and support</Link>
+                  <button role="menuitem" onClick={() => { close(); void logout(); }}><Icon name="logout" size={18} />Sign out</button>
+                </>
+              )}
+            </Menu>
+          </>
+        ) : <Link to="/auth?mode=up" className="cta-lg hide-xs" style={{ minHeight: 40, padding: '8px 20px', fontSize: '.95rem' }}>Sign up</Link>}
+      </header>
+      <main id="main" className="shell-main" tabIndex={-1}><Outlet /></main>
+      {me && <nav className="bottom-nav" aria-label="Primary">
+        {[...nav, { to: '/me', label: 'Profile', icon: 'user' }].map((n) => (
+          <NavLink key={n.to} to={n.to} end={(n as any).end}>
+            <Icon name={n.icon} />{n.label}{n.to === '/activity' && unread > 0 && <span className="dot" aria-hidden>{unread > 9 ? '9+' : unread}</span>}
+          </NavLink>
+        ))}
+      </nav>}
+    </div>
+  );
+}
+
+/** Separate chrome for the creator and admin applications. */
+export function AreaShell({ area, links }: { area: 'Creator studio' | 'Admin'; links: { to: string; label: string; end?: boolean }[] }) {
+  return (
+    <div className="app">
+      <a href="#main" className="skip">Skip to content</a>
+      <header className="header" style={{ flexWrap: 'wrap' }}>
+        <Logo to={area === 'Admin' ? '/admin' : '/creator'} /><span className="badge brand">{area}</span>
+        <div className="header-spacer" /><Link to="/" className="btn ghost sm">Back to Dopamine</Link>
+      </header>
+      <main id="main" className="shell-main" tabIndex={-1} style={{ paddingBottom: 64 }}>
+        <nav className="admin-nav" aria-label={`${area} sections`}>{links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className="nav-link">{l.label}</NavLink>)}</nav>
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+export function Protected({ children, role }: { children: React.ReactNode; role?: string | string[] }) {
+  const { me, loading } = useAuth(); const loc = useLocation();
+  if (loading) return <div style={{ padding: 24 }} role="status" aria-label="Loading"><Skeleton h={200} /></div>;
+  if (!me) return <Navigate to={`/auth?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
+  const roles = role ? (Array.isArray(role) ? role : [role]) : [];
+  if (roles.length && !roles.some((r) => me.roles.includes(r))) {
+    return (
+      <div className="shell-main"><div className="empty"><Icon name="lock" size={40} /><h2>You do not have access to this area</h2><p className="text2">{roles.includes('creator') ? 'Apply to become a creator to use the studio.' : 'This area is for Dopamine staff.'}</p>
+        <div className="row">{roles.includes('creator') && <LinkButton to="/creator/apply" variant="primary">Apply as a creator</LinkButton>}<LinkButton to="/">Go home</LinkButton></div></div></div>
+    );
+  }
+  return <>{children}</>;
+}
+export const _unused = Button;

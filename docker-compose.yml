@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: dopamine, POSTGRES_PASSWORD: dopamine, POSTGRES_DB: dopamine }
+    volumes: [dbdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    depends_on: [db]
+    ports: ["8787:8787"]
+    environment:
+      DATABASE_URL: postgres://dopamine:dopamine@db:5432/dopamine
+      PUBLIC_URL: http://localhost:8787
+      SEED_DEMO: "true"
+volumes: { dbdata: {} }

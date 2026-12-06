@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.next
+coverage
+
+e2e/out
+e2e/node_modules
+data
+*.log

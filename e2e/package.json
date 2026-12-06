@@ -1,0 +1,12 @@
+{
+  "name": "dopamine-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser checks. Kept outside the main workspaces so normal installs stay small.",
+  "scripts": {
+    "creator": "node creator-and-landing.mjs",
+    "multiplayer": "tsx multiplayer-round.mjs",
+    "all": "npm run creator && npm run multiplayer"
+  },
+  "devDependencies": { "@sparticuz/chromium": "131.0.1", "playwright-core": "1.49.1", "tsx": "^4.19.0" }
+}

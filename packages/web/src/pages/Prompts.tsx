@@ -1,0 +1,125 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { DIFFICULTY, TEMPLATE_CATEGORIES, type Difficulty } from '@dopamine/core';
+import { MapPreview } from '../art';
+import { Icon } from '../icons';
+import { ApiErr, get, post, useAsync } from '../lib/api';
+import { useAuth, useReducedMotion } from '../lib/auth';
+import { Reveal, RollingHeadline } from '../motion';
+import { Async, Badge, Button, CardSkeletons, Dialog, EmptyState, LinkButton, Tabs, useToast, usePageTitle } from '../ui';
+import { PricingPlans } from './Pricing';
+import { GUIDES } from '../lib/academy';
+
+export interface Tpl { id: string; title: string; category: string; tier: 'FREE' | 'PREMIUM'; difficulty: Difficulty; summary: string; tags: string[]; layout: 'grid' | 'corridor' | 'tower' | 'sprawl'; density: number; seconds: number | null; featured: boolean; order: number; uses: number; locked: boolean; prompt: string | null }
+export const LAYOUT_NAME: Record<Tpl['layout'], string> = { grid: 'City grid', corridor: 'Long corridor', tower: 'Tall tower', sprawl: 'Wide sprawl' };
+
+export async function copyPrompt(t: Tpl, toast: (m: string, k?: 'ok' | 'err') => void) {
+  if (!t.prompt) return;
+  try { await navigator.clipboard.writeText(t.prompt); toast('Prompt copied'); } catch { toast('Copy failed. Open the prompt and select the text.', 'err'); }
+}
+
+/** Gallery card. The preview plays when the card is hovered or focused. */
+export function PromptCard({ t, onOpen, selected }: { t: Tpl; onOpen: (t: Tpl) => void; selected?: boolean }) {
+  const reduce = useReducedMotion(); const [on, setOn] = useState(false); const toast = useToast();
+  const d = DIFFICULTY[t.difficulty];
+  return (
+    <article className={`pcard ${t.locked ? 'locked' : ''}`} onMouseEnter={() => setOn(true)} onMouseLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
+      <div className="pcard-frame">
+      <button type="button" className="pcard-media" aria-label={`${t.title}${t.locked ? ' (Premium)' : ''}: open details`} aria-pressed={selected} onClick={() => onOpen(t)}>
+        <MapPreview tpl={t} playing={on && !reduce} />
+        <span className="pcard-tags"><Badge>{t.category}</Badge>{t.tier === 'PREMIUM' ? <Badge tone="brand"><Icon name={t.locked ? 'lock' : 'check'} size={13} />Premium</Badge> : <Badge tone="success">Free</Badge>}</span>
+      </button>
+      <div className="pcard-actions">
+        {t.locked ? <Link className="btn sm" to="/prompts#pricing"><Icon name="lock" size={15} />Go Premium</Link> : <Button size="sm" onClick={() => void copyPrompt(t, toast)}><Icon name="copy" size={15} />Copy prompt</Button>}
+        <Button size="sm" onClick={() => onOpen(t)}>Open</Button>
+      </div>
+      </div>
+      <div className="pcard-title"><b>{t.title}</b><span>{d.label} · {d.turns} turns</span></div>
+      {t.uses > 0 && <span className="tiny muted">{t.uses} {t.uses === 1 ? 'game' : 'games'} generated from this</span>}
+    </article>
+  );
+}
+
+export function TemplateDialog({ t, onClose, onUse }: { t: Tpl; onClose: () => void; onUse?: (t: Tpl) => void }) {
+  const { me } = useAuth(); const toast = useToast(); const nav = useNavigate(); const isCreator = !!me?.roles.includes('creator'); const d = DIFFICULTY[t.difficulty];
+  const use = () => { if (onUse) return onUse(t); onClose(); nav(!me ? `/auth?next=${encodeURIComponent(`/creator/studio?template=${t.id}`)}` : isCreator ? `/creator/studio?template=${t.id}` : '/creator/apply'); };
+  return (
+    <Dialog title={t.title} onClose={onClose}>
+      <div className="dlg-preview"><MapPreview tpl={t} playing /></div>
+      <p className="tiny muted">An example of the layout style this prompt builds. Your game gets its own map when you generate it.</p>
+      <div className="row"><Badge>{t.category}</Badge><Badge tone={t.tier === 'PREMIUM' ? 'brand' : 'success'}>{t.tier === 'PREMIUM' ? 'Premium' : 'Free'}</Badge>{t.tags.map((x) => <Badge key={x}>{x}</Badge>)}</div>
+      <p className="text2">{t.summary}</p>
+      <div className="facts card"><div><span className="small muted">Difficulty</span><b>{d.label}</b></div><div><span className="small muted">Turns</span><b className="num">{d.turns}</b></div><div><span className="small muted">Seconds per turn</span><b className="num">{t.seconds ?? d.turnSeconds}</b></div><div><span className="small muted">Map style</span><b>{LAYOUT_NAME[t.layout]}</b></div></div>
+      <div style={{ position: 'relative' }}>
+        <div className={`promptbox ${t.locked ? 'blur' : ''}`} aria-label="Prompt text">{t.prompt ?? 'This prompt is part of the Premium library. Premium creators can read it, copy it and generate from it in Prompt Studio. The map style, timing and difficulty shown above are what the template builds.'}</div>
+        {t.locked && <div className="row" style={{ position: 'absolute', inset: 0, justifyContent: 'center' }}><Badge tone="brand"><Icon name="lock" size={14} />Premium prompt</Badge></div>}
+      </div>
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        {t.locked ? <LinkButton to="/prompts#pricing" variant="primary">Go Premium →</LinkButton> : <><Button onClick={() => void copyPrompt(t, toast)}><Icon name="copy" size={16} />Copy prompt</Button><Button variant="primary" onClick={use}>{me && !isCreator ? 'Become a creator to use it' : 'Use in Prompt Studio'}</Button></>}
+      </div>
+    </Dialog>
+  );
+}
+
+const PAGE = 18;
+const TABS = [{ id: 'featured', label: 'Featured' }, { id: 'popular', label: 'Popular' }, { id: 'recent', label: 'Recent' }] as const;
+/** Featured / Popular / Recent tabs, category chips and search over the whole prompt library. */
+export function PromptGallery({ templates, onOpen, selectedId }: { templates: Tpl[]; onOpen: (t: Tpl) => void; selectedId?: string }) {
+  const [tab, setTab] = useState<'featured' | 'popular' | 'recent'>('featured'); const [chip, setChip] = useState('All'); const [q, setQ] = useState(''); const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [tab, chip, q]);
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    let l = templates.filter((t) => (chip === 'All' || t.category === chip || (chip === 'Free' && t.tier === 'FREE') || (chip === 'Premium' && t.tier === 'PREMIUM')) && (!needle || `${t.title} ${t.summary} ${t.category} ${t.tags.join(' ')}`.toLowerCase().includes(needle)));
+    l = [...l].sort(tab === 'featured' ? (a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order : tab === 'popular' ? (a, b) => b.uses - a.uses || Number(b.featured) - Number(a.featured) || a.order - b.order : (a, b) => b.order - a.order);
+    return l;
+  }, [templates, tab, chip, q]);
+  const chips = ['All', ...TEMPLATE_CATEGORIES, 'Free', 'Premium'];
+  return (
+    <section className="filters" aria-label="Prompt library">
+      <div className="bar"><Tabs label="Sort prompts" value={tab} onChange={setTab} tabs={TABS.map((x) => ({ id: x.id, label: x.label }))} />
+        <div className="field" style={{ minWidth: 220 }}><label htmlFor="pq" className="sr-only">Search prompts</label><input id="pq" className="input" type="search" placeholder="Search prompts" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+      <div className="chips" role="group" aria-label="Categories">{chips.map((c) => <button key={c} className="chip" aria-pressed={chip === c} onClick={() => setChip(c)}>{c}</button>)}</div>
+      <p className="small muted" role="status">{list.length} {list.length === 1 ? 'prompt' : 'prompts'}{tab === 'popular' && !templates.some((t) => t.uses > 0) ? ' · no games generated yet, showing the featured order' : ''}</p>
+      {list.length === 0 ? <EmptyState title="No prompts match" body="Try another word or category." action={<Button onClick={() => { setQ(''); setChip('All'); }}>Clear filters</Button>} /> : (
+        <><div className="pgrid">{list.slice(0, shown).map((t) => <PromptCard key={t.id} t={t} onOpen={onOpen} selected={selectedId === t.id} />)}</div>
+          {shown < list.length && <div className="row" style={{ justifyContent: 'center' }}><Button onClick={() => setShown((s) => s + PAGE)}>Show more ({list.length - shown} left)</Button></div>}</>
+      )}
+    </section>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="footer2"><div className="row between"><span className="logo" style={{ fontSize: '1.1rem' }}><span className="logo-mark" aria-hidden><i /><i /></span>dopamine</span>
+      <nav aria-label="Footer"><Link to="/explore">Games</Link><Link to="/prompts">Prompts</Link><Link to="/academy">Academy</Link><Link to="/help">Help and support</Link><Link to="/help#terms">Terms of use (draft)</Link><Link to="/help#privacy">Privacy policy (draft)</Link><Link to="/help#cookies">Cookies</Link></nav></div>
+      <p>© 2026 Dopamine. For adults aged 18 and over. Every round is free and results are simulated. No prizes are awarded.</p></footer>
+  );
+}
+
+/** The prompt-library home: hero, gallery, pricing, academy. Shown to visitors at / and to everyone at /prompts. */
+export default function PromptsHome() {
+  usePageTitle('Make your next game in minutes'); const tpl = useAsync(() => get('/prompt-templates'), []); const [open, setOpen] = useState<Tpl | null>(null); const { me } = useAuth();
+  const total = tpl.data?.templates.length;
+  return (
+    <div className="page-wide">
+      <section className="hero2" aria-label="Welcome">
+        <div className="glow" aria-hidden />
+        <span className="pill-new">{total ? `${total} ready-to-use game prompts` : 'Ready-to-use game prompts'}</span>
+        <RollingHeadline parts={[{ text: 'Make' }, { text: 'your', em: true }, { text: 'next game in minutes' }]} />
+        <p className="lead" style={{ maxWidth: '52ch' }}>Pick a prompt, make it yours and generate a two-player game. Playtest it with a friend, publish it, and send the link.</p>
+        <div className="row" style={{ justifyContent: 'center' }}><a className="cta-lg" href="#pricing">Go Premium <span aria-hidden>→</span></a><LinkButton to="/explore" size="lg">Play a game</LinkButton></div>
+        <p className="small muted">Free to start. Players never pay. {me ? '' : 'No card needed.'}</p>
+      </section>
+      <Async state={tpl} skeleton={<CardSkeletons n={8} />}>{(d) => <PromptGallery templates={d.templates} onOpen={setOpen} />}</Async>
+
+      <section className="section-xl" id="pricing" aria-label="Pricing"><Reveal><h2>Pricing</h2><p className="lead" style={{ marginTop: 12 }}>Free to start. Premium when you want more room.</p></Reveal>
+        <Reveal><PricingPlans billing={tpl.data?.billing ?? { mode: 'disabled', priceCents: null }} plan={null} role={!me ? 'guest' : me.roles.includes('creator') ? 'creator' : 'player'} /></Reveal></section>
+
+      <section className="section-xl" aria-label="Academy"><Reveal><div className="row between"><h2>Academy</h2><Link to="/academy" className="small">All guides</Link></div></Reveal>
+        <div className="guides">{GUIDES.slice(0, 3).map((g, i) => <Reveal key={g.slug} delay={i * 80}><Link to={`/academy/${g.slug}`} className="guide"><Badge>{g.minutes} min read</Badge><h3>{g.title}</h3><p className="text2 small">{g.summary}</p></Link></Reveal>)}</div></section>
+      <SiteFooter />
+      {open && <TemplateDialog t={open} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+export const _u = [post, ApiErr];
