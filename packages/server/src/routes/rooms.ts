@@ -94,7 +94,7 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
   app.post('/rooms/:code/leave', async (c) => {
     const u = need(c);
     const room = await requireMember(c.req.param('code'), u.id);
-    if (hub.hasLive(room.id)) await hub.abandon(room.id);
+    await hub.abandon(room.id);
     await db.query('UPDATE room_members SET left_at = now(), ready = false WHERE room_id=$1 AND user_id=$2', [room.id, u.id]);
     hub.dropUser(room.id, u.id, 'LEFT');
     const rest = await activeMembers(db, room.id);
@@ -137,7 +137,8 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
     const members = await activeMembers(db, room.id);
     if (members.length !== room.max_players) throw new ApiError(409, 'NEED_TWO_PLAYERS', 'Wait for your friend to join before starting.');
     if (members.some((m) => m.user_id !== room.host_id && !m.ready)) throw new ApiError(409, 'NOT_READY', 'Everyone needs to be ready.');
-    if (members.some((m) => !hub.isOnline(room.id, m.user_id))) throw new ApiError(409, 'PLAYER_OFFLINE', 'A player is disconnected. Wait for them to reconnect.');
+    const snapshot = await hub.snapshot(room.id);
+    if (!snapshot || snapshot.members.some((m) => m.connection !== 'CONNECTED')) throw new ApiError(409, 'PLAYER_OFFLINE', 'A player is disconnected. Wait for them to reconnect.');
     const sessionId = await hub.startSession(room.id, u.id, room.spec, room.game_id, room.version_id, room.is_test);
     return c.json({ sessionId });
   });

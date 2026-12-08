@@ -31,7 +31,7 @@ export function attachWs(server: Server, db: Db, hub: Hub) {
     const limit = createLimiter(40, 5000);
     let alive = true;
     ws.on('pong', () => { alive = true; });
-    const hb = setInterval(() => { if (!alive) return ws.terminate(); alive = false; ws.ping(); }, 20_000);
+    const hb = setInterval(() => { if (!alive) return ws.terminate(); alive = false; ws.ping(); void hub.heartbeat(roomId, userId); }, 20_000);
     void hub.connect(roomId, userId, client);
     ws.on('message', async (data) => {
       if (!limit('m')) return client.send(JSON.stringify({ t: 'rejected', code: 'RATE_LIMITED', message: 'Slow down.' }));

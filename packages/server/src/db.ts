@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface Db {
@@ -9,13 +9,16 @@ export interface Db {
   exec(sql: string): Promise<void>;
   tx<T>(fn: (db: Db) => Promise<T>): Promise<T>;
   close(): Promise<void>;
+  listen?(channel: string, handler: (payload: string) => void): Promise<() => Promise<void>>;
+  notify?(channel: string, payload: string): Promise<void>;
 }
 
 /** `DATABASE_URL` set -> PostgreSQL via pg. Otherwise embedded Postgres (PGlite): in-memory, or on disk if PGLITE_DIR is set. */
 export async function createDb(opts: { url?: string; dir?: string } = {}): Promise<Db> {
   if (opts.url) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: opts.url, max: 10 });
+    // Reserve one connection for LISTEN while leaving another available for ordinary queries.
+    const pool = new pg.Pool({ connectionString: opts.url, max: 2 });
     const wrap = (c: { query: (s: string, p?: unknown[]) => Promise<{ rows: unknown[] }> }): Db => ({
       query: (s, p) => c.query(s, p) as never,
       exec: async (s) => { await c.query(s); },
@@ -33,6 +36,38 @@ export async function createDb(opts: { url?: string; dir?: string } = {}): Promi
           await client.query('COMMIT');
           return r;
         } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
+      },
+      listen: async (channel, handler) => {
+        if (!/^[A-Za-z_][A-Za-z0-9_]{0,62}$/.test(channel)) {
+          throw new Error('invalid PostgreSQL channel identifier');
+        }
+        const client = await pool.connect();
+        const quotedChannel = `"${channel}"`;
+        const onNotification = (message: { channel: string; payload?: string }) => {
+          if (message.channel === channel && message.payload !== undefined) handler(message.payload);
+        };
+        try {
+          client.on('notification', onNotification);
+          await client.query(`LISTEN ${quotedChannel}`);
+        } catch (error) {
+          client.off('notification', onNotification);
+          client.release();
+          throw error;
+        }
+        let stopped = false;
+        return async () => {
+          if (stopped) return;
+          stopped = true;
+          client.off('notification', onNotification);
+          try {
+            await client.query(`UNLISTEN ${quotedChannel}`);
+          } finally {
+            client.release();
+          }
+        };
+      },
+      notify: async (channel, payload) => {
+        await pool.query('SELECT pg_notify($1, $2)', [channel, payload]);
       },
       close: () => pool.end(),
     };
@@ -54,19 +89,21 @@ export async function createDb(opts: { url?: string; dir?: string } = {}): Promi
 }
 
 export async function migrate(db: Db): Promise<string[]> {
-  await db.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
-  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
+  const dir = process.env.MIGRATIONS_DIR ? resolve(process.env.MIGRATIONS_DIR) : join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
   const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
-  const done = new Set((await db.query<{ name: string }>('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
   const applied: string[] = [];
-  for (const f of files) {
-    if (done.has(f)) continue;
-    const sql = readFileSync(join(dir, f), 'utf8');
-    await db.tx(async (t) => {
+  await db.tx(async (t) => {
+    await t.query('SELECT pg_advisory_xact_lock(4214113)');
+    await t.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
+    await t.query('ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY');
+    const done = new Set((await t.query<{ name: string }>('SELECT name FROM schema_migrations')).rows.map((r) => r.name));
+    for (const f of files) {
+      if (done.has(f)) continue;
+      const sql = readFileSync(join(dir, f), 'utf8');
       await t.exec(sql);
-      await t.query('INSERT INTO schema_migrations (name) VALUES ($1)', [f]);
-    });
-    applied.push(f);
-  }
+      await t.query('INSERT INTO schema_migrations (name) VALUES ($1) ON CONFLICT (name) DO NOTHING', [f]);
+      applied.push(f);
+    }
+  });
   return applied;
 }

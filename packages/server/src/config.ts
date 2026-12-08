@@ -22,7 +22,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     anthropicApiKey: env.ANTHROPIC_API_KEY || undefined,
     aiModel: env.AI_MODEL ?? 'claude-sonnet-4-6',
     webDist: env.WEB_DIST || undefined,
-    publicUrl: (env.PUBLIC_URL ?? 'http://localhost:8787').replace(/\/$/, ''),
+    publicUrl: (env.PUBLIC_URL ?? (env.VERCEL_URL ? `https://${env.VERCEL_URL}` : 'http://localhost:8787')).replace(/\/$/, ''),
     seedDemo: env.SEED_DEMO !== 'false',
     billingMode: env.BILLING_MODE === 'test' ? 'test' : 'disabled',
   };

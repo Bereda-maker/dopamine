@@ -8,7 +8,7 @@
   "scripts": {
     "dev:server": "npm run dev -w @dopamine/server",
     "dev:web": "npm run dev -w @dopamine/web",
-    "build": "npm run build -w @dopamine/web",
+    "build": "npm run typecheck -w @dopamine/server && npm run build -w @dopamine/web",
     "start": "WEB_DIST=packages/web/dist npm run start -w @dopamine/server",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

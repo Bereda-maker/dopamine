@@ -1,0 +1,32 @@
+import { createApp } from './app';
+import { loadConfig } from './config';
+import { createDb, migrate } from './db';
+import { Hub } from './hub';
+import { seedBase, seedDemo } from './seed';
+
+export async function createRuntime() {
+  const cfg = loadConfig();
+  if (process.env.VERCEL && !cfg.databaseUrl) {
+    throw new Error('DATABASE_URL is required when running on Vercel.');
+  }
+
+  const db = await createDb({ url: cfg.databaseUrl, dir: cfg.pgliteDir });
+  try {
+    const applied = await migrate(db);
+    if (applied.length) console.log('Applied migrations:', applied.join(', '));
+    await seedBase(db);
+    if (cfg.seedDemo) {
+      await seedDemo(db, process.env.ADMIN_PASSWORD);
+      console.log('Demo data ready. Set SEED_DEMO=false in production.');
+    }
+
+    const hub = new Hub(db);
+    await hub.recover();
+    await hub.start();
+    const app = createApp({ db, hub, cfg });
+    return { app, cfg, db, hub };
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
+}
