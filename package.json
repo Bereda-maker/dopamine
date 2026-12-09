@@ -7,13 +7,16 @@
     "packages/*"
   ],
   "scripts": {
+    "build:shared": "npm run build -w @dopamine/game-runtime && npm run build -w @dopamine/core",
+    "predev:server": "npm run build:shared",
     "dev:server": "npm run dev -w @dopamine/server",
     "dev:web": "npm run dev -w @dopamine/web",
-    "build": "npm run typecheck -w @dopamine/server && npm run build -w @dopamine/web",
+    "build": "npm run build:shared && npm run typecheck -w @dopamine/server && npm run build -w @dopamine/web",
     "start": "WEB_DIST=packages/web/dist npm run start -w @dopamine/server",
+    "pretest": "npm run build:shared",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm run build && npm test"
   },
   "engines": {
     "node": ">=20"
