@@ -1,13 +1,13 @@
 import { Hono } from 'hono';
 import { checkPrompt, checkSpecAgainstPlan, createLimiter, DIFFICULTY, difficultyAllowed, PLANS, TEMPLATES, templateById, validateSpec, type Difficulty } from '@dopamine/core';
 import { z } from 'zod';
-import { AnthropicProvider, generateSpec, OfflineProvider, type LlmProvider } from '../ai';
-import type { Config } from '../config';
-import { createRoom } from '../rooms';
-import type { Db } from '../db';
-import type { Hub } from '../hub';
-import { ApiError, audit, need, needActive, needRole, parseBody, track, type Env } from '../lib';
-import { categoryId, currentPeriod, estimatedPoints, hueFor, loadVersion, planOf, subscriptionOf, syncGameFromSpec, transitionVersion, uniqueSlug, usageOf, withLock } from '../creator';
+import { AnthropicProvider, generateSpec, OfflineProvider, type LlmProvider } from '../ai.js';
+import type { Config } from '../config.js';
+import { createRoom } from '../rooms.js';
+import type { Db } from '../db.js';
+import type { Hub } from '../hub.js';
+import { ApiError, audit, need, needActive, needRole, parseBody, track, type Env } from '../lib.js';
+import { categoryId, currentPeriod, estimatedPoints, hueFor, loadVersion, planOf, subscriptionOf, syncGameFromSpec, transitionVersion, uniqueSlug, usageOf, withLock } from '../creator.js';
 
 export function creatorRoutes(db: Db, hub: Hub, cfg: Config, provider?: LlmProvider, aiPerMinute = 6) {
   const app = new Hono<Env>();

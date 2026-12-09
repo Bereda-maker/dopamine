@@ -1,5 +1,5 @@
-import type { Difficulty, PlanId } from './plans';
-import type { MapLayout } from './mapgen';
+import type { Difficulty, PlanId } from './plans.js';
+import type { MapLayout } from './mapgen.js';
 
 export interface PromptTemplate {
   id: string; title: string; category: string; tier: PlanId; difficulty: Difficulty; summary: string; prompt: string; tags: string[];

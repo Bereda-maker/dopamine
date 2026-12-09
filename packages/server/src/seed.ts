@@ -1,10 +1,10 @@
 import { MAPS } from '@dopamine/game-runtime';
 import type { GameSpec } from '@dopamine/core';
-import { hashPassword } from './auth';
-import type { Db } from './db';
+import { hashPassword } from './auth.js';
+import type { Db } from './db.js';
 import { CATEGORIES } from '@dopamine/core';
-import { hueFor } from './creator';
-import { DEFAULT_SETTINGS } from './lib';
+import { hueFor } from './creator.js';
+import { DEFAULT_SETTINGS } from './lib.js';
 
 export async function seedBase(db: Db) {
   for (const c of CATEGORIES) await db.query('INSERT INTO game_categories (name) VALUES ($1) ON CONFLICT DO NOTHING', [c]);

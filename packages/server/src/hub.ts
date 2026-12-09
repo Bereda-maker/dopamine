@@ -4,8 +4,8 @@ import {
   type GameEvent, type GetawayState, type Result,
 } from '@dopamine/game-runtime';
 import { specToRuntime, type GameSpec } from '@dopamine/core';
-import type { Db } from './db';
-import { ApiError, track } from './lib';
+import type { Db } from './db.js';
+import { ApiError, track } from './lib.js';
 
 export interface Client { send(data: string): void; close(): void }
 interface Live { sessionId: string; state: GetawayState; isTest: boolean; gameId: string; persistedSeq: number }

@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { listPublished, toCard } from '../catalog';
-import type { Db } from '../db';
-import { ApiError, audit, canonicalPair, need, needActive, notify, parseBody, parseQuery, type Env } from '../lib';
+import { listPublished, toCard } from '../catalog.js';
+import type { Db } from '../db.js';
+import { ApiError, audit, canonicalPair, need, needActive, notify, parseBody, parseQuery, type Env } from '../lib.js';
 
 export function socialRoutes(db: Db) {
   const app = new Hono<Env>();

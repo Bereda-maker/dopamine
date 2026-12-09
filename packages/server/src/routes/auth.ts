@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
 import { deleteCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
-import { createSession, hashPassword, SESSION_COOKIE, SESSION_DAYS, verifyPassword } from '../auth';
-import type { Config } from '../config';
-import type { Db } from '../db';
-import { ApiError, audit, DEFAULT_SETTINGS, need, needActive, parseBody, type Env } from '../lib';
+import { createSession, hashPassword, SESSION_COOKIE, SESSION_DAYS, verifyPassword } from '../auth.js';
+import type { Config } from '../config.js';
+import type { Db } from '../db.js';
+import { ApiError, audit, DEFAULT_SETTINGS, need, needActive, parseBody, type Env } from '../lib.js';
 
 const username = z.string().regex(/^[a-zA-Z0-9_]{3,20}$/, '3-20 letters, numbers or underscores');
 const password = z.string().min(10, 'Use at least 10 characters').max(128);

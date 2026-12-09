@@ -1,4 +1,4 @@
-import type { GameSpec } from './spec';
+import type { GameSpec } from './spec.js';
 
 export type PlanId = 'FREE' | 'PREMIUM';
 export type Difficulty = 'EASY' | 'STANDARD' | 'HARD' | 'EXPERT';

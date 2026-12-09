@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import type { z } from 'zod';
-import type { Db } from './db';
+import type { Db } from './db.js';
 
 export class ApiError extends Error {
   constructor(public status: 400 | 401 | 402 | 403 | 404 | 409 | 410 | 422 | 429 | 500 | 503, public code: string, message: string, public details?: unknown) {

@@ -3,19 +3,19 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { createLimiter } from '@dopamine/core';
-import { authMiddleware } from './auth';
-import type { Config } from './config';
-import type { Db } from './db';
-import type { Hub } from './hub';
-import type { LlmProvider } from './ai';
-import { ApiError, type Env } from './lib';
-import { loadRoom } from './rooms';
-import { adminRoutes } from './routes/admin';
-import { authRoutes } from './routes/auth';
-import { catalogRoutes } from './routes/catalog';
-import { creatorRoutes } from './routes/creator';
-import { roomRoutes } from './routes/rooms';
-import { socialRoutes } from './routes/social';
+import { authMiddleware } from './auth.js';
+import type { Config } from './config.js';
+import type { Db } from './db.js';
+import type { Hub } from './hub.js';
+import type { LlmProvider } from './ai.js';
+import { ApiError, type Env } from './lib.js';
+import { loadRoom } from './rooms.js';
+import { adminRoutes } from './routes/admin.js';
+import { authRoutes } from './routes/auth.js';
+import { catalogRoutes } from './routes/catalog.js';
+import { creatorRoutes } from './routes/creator.js';
+import { roomRoutes } from './routes/rooms.js';
+import { socialRoutes } from './routes/social.js';
 
 export interface AppDeps { db: Db; hub: Hub; cfg: Config; provider?: LlmProvider; limits?: { global: number; auth: number; ai?: number } }
 

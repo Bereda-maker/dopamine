@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import type { Server } from 'node:http';
-import { createRuntime } from './runtime';
-import { attachWs } from './ws';
+import { createRuntime } from './runtime.js';
+import { attachWs } from './ws.js';
 
 const { app, cfg, db, hub } = await createRuntime();
 const server = serve({ fetch: app.fetch, port: cfg.port }, (i) => console.log(`Dopamine server on http://localhost:${i.port}`));

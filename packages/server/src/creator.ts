@@ -1,6 +1,6 @@
 import { canTransition, computeFund, DEFAULT_FUND_CONFIG, validateSpec, type FundConfig, type GameSpec, type GameStatus, type LifecycleActor } from '@dopamine/core';
-import type { Db } from './db';
-import { ApiError, audit, notify, slugify } from './lib';
+import type { Db } from './db.js';
+import { ApiError, audit, notify, slugify } from './lib.js';
 
 export async function categoryId(db: Db, name: string): Promise<number> {
   const r = await db.query<{ id: number }>('INSERT INTO game_categories (name) VALUES ($1) ON CONFLICT (name) DO UPDATE SET name=EXCLUDED.name RETURNING id', [name]);

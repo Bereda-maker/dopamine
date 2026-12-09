@@ -2,8 +2,8 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'no
 import { promisify } from 'node:util';
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
-import type { Db } from './db';
-import type { AuthUser, Env } from './lib';
+import type { Db } from './db.js';
+import type { AuthUser, Env } from './lib.js';
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 export const SESSION_COOKIE = 'dp_session';

@@ -1,10 +1,10 @@
 import type { Server } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { createLimiter } from '@dopamine/core';
-import { tokenFromRequest, userFromToken } from './auth';
-import type { Db } from './db';
-import type { Hub } from './hub';
-import { loadRoom } from './rooms';
+import { tokenFromRequest, userFromToken } from './auth.js';
+import type { Db } from './db.js';
+import type { Hub } from './hub.js';
+import { loadRoom } from './rooms.js';
 
 export function attachWs(server: Server, db: Db, hub: Hub) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });

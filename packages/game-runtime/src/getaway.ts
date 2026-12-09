@@ -1,11 +1,11 @@
-import { DEFAULT_CONFIG, DIRECTIONS } from './types';
+import { DEFAULT_CONFIG, DIRECTIONS } from './types.js';
 import type {
   Direction, GameEvent, GetawayConfig, GetawayMap, GetawayState, Outcome, PlayerAction,
   PlayerState, PlayerViewWithReveal, Result, Role, ErrorCode, TurnRecord,
-} from './types';
-import { MAPS } from './maps';
-import { hashSeed, mulberry32 } from './rng';
-import { countWinningPlans, isBlocked, roadsFrom, validateMap } from './geometry';
+} from './types.js';
+import { MAPS } from './maps.js';
+import { hashSeed, mulberry32 } from './rng.js';
+import { countWinningPlans, isBlocked, roadsFrom, validateMap } from './geometry.js';
 
 const PROCESSED_CAP = 64;
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;

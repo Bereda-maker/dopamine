@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { listPublished, toCard, type GameCard } from '../catalog';
-import type { Db } from '../db';
-import { ApiError, need, parseBody, parseQuery, track, type Env } from '../lib';
+import { listPublished, toCard, type GameCard } from '../catalog.js';
+import type { Db } from '../db.js';
+import { ApiError, need, parseBody, parseQuery, track, type Env } from '../lib.js';
 
 const SORTS = ['recommended', 'popular', 'newest', 'mostPlayed', 'creatorFavorites'] as const;
 

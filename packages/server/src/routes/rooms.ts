@@ -2,11 +2,11 @@ import { Hono } from 'hono';
 import { createLimiter, screenMessage } from '@dopamine/core';
 import { viewFor, type GetawayState } from '@dopamine/game-runtime';
 import { z } from 'zod';
-import type { Config } from '../config';
-import type { Db } from '../db';
-import type { Hub } from '../hub';
-import { ApiError, canonicalPair, need, needActive, needUnrestricted, notify, parseBody, track, type Env } from '../lib';
-import { activeMembers, assertCanJoin, createRoom, loadRoom } from '../rooms';
+import type { Config } from '../config.js';
+import type { Db } from '../db.js';
+import type { Hub } from '../hub.js';
+import { ApiError, canonicalPair, need, needActive, needUnrestricted, notify, parseBody, track, type Env } from '../lib.js';
+import { activeMembers, assertCanJoin, createRoom, loadRoom } from '../rooms.js';
 
 const REJECT_TEXT: Record<string, string> = {
   EMPTY: 'Write a message first.', TOO_LONG: 'Messages can be up to 300 characters.', LINK: 'Links are not allowed in chat.',

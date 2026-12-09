@@ -1,4 +1,4 @@
-import type { GetawayMap } from './types';
+import type { GetawayMap } from './types.js';
 
 /**
  * Hand-authored maps. Each has exactly one winning 3-move plan once barriers are

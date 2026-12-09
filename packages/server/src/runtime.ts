@@ -1,8 +1,8 @@
-import { createApp } from './app';
-import { loadConfig } from './config';
-import { createDb, migrate } from './db';
-import { Hub } from './hub';
-import { seedBase, seedDemo } from './seed';
+import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { createDb, migrate } from './db.js';
+import { Hub } from './hub.js';
+import { seedBase, seedDemo } from './seed.js';
 
 export async function createRuntime() {
   const cfg = loadConfig();

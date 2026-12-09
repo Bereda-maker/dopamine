@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import { computeFund, type GameStatus } from '@dopamine/core';
 import { z } from 'zod';
-import type { Db } from '../db';
-import type { Hub } from '../hub';
-import { createRoom } from '../rooms';
-import { ApiError, audit, needRole, notify, parseBody, parseQuery, type Env } from '../lib';
-import { loadFundInputs, loadVersion, transitionVersion } from '../creator';
+import type { Db } from '../db.js';
+import type { Hub } from '../hub.js';
+import { createRoom } from '../rooms.js';
+import { ApiError, audit, needRole, notify, parseBody, parseQuery, type Env } from '../lib.js';
+import { loadFundInputs, loadVersion, transitionVersion } from '../creator.js';
 
 const uuid = z.string().uuid();
 const REVIEW: Record<string, { to: GameStatus; reason: boolean }> = {

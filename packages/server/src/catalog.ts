@@ -1,5 +1,5 @@
 import { rankScore, type RankStats } from '@dopamine/core';
-import type { Db } from './db';
+import type { Db } from './db.js';
 
 export interface GameCard {
   id: string; slug: string; title: string; tagline: string; category: string | null;

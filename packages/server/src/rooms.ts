@@ -1,8 +1,8 @@
 import { randomInt } from 'node:crypto';
 import type { GameSpec } from '@dopamine/core';
-import type { Db } from './db';
-import { EXPIRY_MS } from './hub';
-import { ApiError, isBlockedEitherWay, track } from './lib';
+import type { Db } from './db.js';
+import { EXPIRY_MS } from './hub.js';
+import { ApiError, isBlockedEitherWay, track } from './lib.js';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const newCode = () => Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');

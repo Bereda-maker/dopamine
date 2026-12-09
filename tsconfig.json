@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "api/**/*.ts",
+    "packages/server/src/**/*.ts",
+    "packages/core/src/**/*.ts",
+    "packages/game-runtime/src/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

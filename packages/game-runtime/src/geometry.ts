@@ -1,4 +1,4 @@
-import type { Direction, GetawayMap, MapBarrier } from './types';
+import type { Direction, GetawayMap, MapBarrier } from './types.js';
 
 export function nodeOf(map: GetawayMap, id: string) {
   const n = map.nodes.find((x) => x.id === id);
