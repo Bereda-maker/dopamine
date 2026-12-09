@@ -18,7 +18,16 @@ export async function createDb(opts: { url?: string; dir?: string } = {}): Promi
   if (opts.url) {
     const { default: pg } = await import('pg');
     // Reserve one connection for LISTEN while leaving another available for ordinary queries.
-    const pool = new pg.Pool({ connectionString: opts.url, max: 2 });
+    const connectionUrl = new URL(opts.url);
+    for (const key of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey', 'sslpassword', 'uselibpqcompat']) {
+      connectionUrl.searchParams.delete(key);
+    }
+    const ca = readFileSync(new URL('../certs/prod-ca-2021.crt', import.meta.url), 'utf8');
+    const pool = new pg.Pool({
+      connectionString: connectionUrl.toString(),
+      max: 2,
+      ssl: { ca, rejectUnauthorized: true },
+    });
     const wrap = (c: { query: (s: string, p?: unknown[]) => Promise<{ rows: unknown[] }> }): Db => ({
       query: (s, p) => c.query(s, p) as never,
       exec: async (s) => { await c.query(s); },
