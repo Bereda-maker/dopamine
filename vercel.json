@@ -8,13 +8,25 @@
       "includeFiles": "packages/{web/dist,server/migrations,server/certs,core/dist,game-runtime/dist}/**",
       "maxDuration": 300,
       "regions": ["fra1"]
+    },
+    "api/http.ts": {
+      "includeFiles": "packages/{web/dist,server/migrations,server/certs,core/dist,game-runtime/dist}/**",
+      "maxDuration": 300,
+      "regions": ["fra1"]
     }
   },
   "routes": [
     { "handle": "filesystem" },
     {
-      "src": "/(?<path>.*)",
+      "src": "/ws",
       "dest": "/api/server",
+      "transforms": [
+        { "type": "request.path", "op": "set", "args": "/ws" }
+      ]
+    },
+    {
+      "src": "/(?<path>.*)",
+      "dest": "/api/http",
       "transforms": [
         { "type": "request.path", "op": "set", "args": "/$path" }
       ]
