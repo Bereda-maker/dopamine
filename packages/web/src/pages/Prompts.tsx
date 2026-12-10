@@ -44,12 +44,12 @@ export function PromptCard({ t, onOpen, selected }: { t: Tpl; onOpen: (t: Tpl) =
 }
 
 export function TemplateDialog({ t, onClose, onUse }: { t: Tpl; onClose: () => void; onUse?: (t: Tpl) => void }) {
-  const { me } = useAuth(); const toast = useToast(); const nav = useNavigate(); const isCreator = !!me?.roles.includes('creator'); const d = DIFFICULTY[t.difficulty];
+  const { me } = useAuth(); const toast = useToast(); const nav = useNavigate(); const isCreator = !!me?.roles.includes('creator'); const d = DIFFICULTY[t.difficulty]; const visual = templateVisual(t);
   const use = () => { if (onUse) return onUse(t); onClose(); nav(!me ? `/auth?next=${encodeURIComponent(`/creator/studio?template=${t.id}`)}` : isCreator ? `/creator/studio?template=${t.id}` : '/creator/apply'); };
   return (
     <Dialog title={t.title} onClose={onClose}>
-      <div className="dlg-preview"><MapPreview tpl={t} playing /></div>
-      <p className="tiny muted">An example of the layout style this prompt builds. Your game gets its own map when you generate it.</p>
+      <div className="dlg-preview dlg-photo"><img src={visual.src} alt={visual.alt} /></div>
+      <p className="tiny muted">A glimpse of this game world. Your game gets its own map when you generate it.</p>
       <div className="row"><Badge>{t.category}</Badge><Badge tone={t.tier === 'PREMIUM' ? 'brand' : 'success'}>{t.tier === 'PREMIUM' ? 'Premium' : 'Free'}</Badge>{t.tags.map((x) => <Badge key={x}>{x}</Badge>)}</div>
       <p className="text2">{t.summary}</p>
       <div className="facts card"><div><span className="small muted">Difficulty</span><b>{d.label}</b></div><div><span className="small muted">Turns</span><b className="num">{d.turns}</b></div><div><span className="small muted">Seconds per turn</span><b className="num">{t.seconds ?? d.turnSeconds}</b></div><div><span className="small muted">Map style</span><b>{LAYOUT_NAME[t.layout]}</b></div></div>
