@@ -265,3 +265,56 @@ svg.pv { width: 100%; height: 100%; display: block; }
 .dlg-preview { aspect-ratio: 16 / 10; width: 100%; overflow: hidden; border-radius: var(--r-md); border: 1px solid var(--border); flex: none; }
 
 .dialog { grid-auto-rows: max-content; align-content: start; }
+
+/* Photo-led prompt library */
+.hero2 { min-height: 470px; grid-template-columns: minmax(0, 1fr) minmax(320px, .88fr); align-items: center; justify-items: stretch; gap: clamp(24px, 5vw, 72px); text-align: left; padding: clamp(44px, 7vw, 90px) 0 clamp(36px, 5vw, 62px); }
+.hero2-copy { display: grid; justify-items: start; gap: var(--s4); }
+.hero2-copy h1 { max-width: 10ch; }
+.hero2-copy .lead { margin: 0; }
+.hero2-actions { justify-content: flex-start; flex-wrap: wrap; }
+.hero2-copy > .small { margin: 0; }
+.hero-worlds { position: relative; isolation: isolate; height: clamp(310px, 37vw, 460px); min-width: 0; }
+.hero-world { position: absolute; overflow: hidden; border: 1px solid color-mix(in srgb, var(--text) 20%, transparent); border-radius: 22px; box-shadow: 0 24px 64px #09071155; background: var(--surface); }
+.hero-world img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-world::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #080711dd, transparent 56%); }
+.hero-world-main { inset: 0 15% 10% 0; transform: rotate(-3deg); }
+.hero-world-side { inset: 25% 0 0 47%; transform: rotate(4deg); }
+.hero-world-caption { position: absolute; z-index: 1; inset: auto 18px 18px; display: grid; gap: 4px; color: white; text-shadow: 0 2px 12px #0009; }
+.hero-world-caption b { font: 800 clamp(1rem, 1.7vw, 1.35rem) var(--font-display); letter-spacing: -.02em; }
+.hero-world-caption small { color: #ffffffbd; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.hero-world-stamp { z-index: 3; right: 4%; top: 4%; display: flex; align-items: center; gap: 8px; padding: 11px 16px; color: white; background: #17142edb; backdrop-filter: blur(12px); }
+.hero-world-stamp b { color: #ff7ba0; font: 900 1.7rem var(--font-display); }
+.hero-world-stamp span { font-size: .72rem; line-height: 1.15; font-weight: 800; }
+.hero2 .glow { top: -8%; left: 0; transform: none; width: 80%; height: 560px; }
+
+.pcard-media { isolation: isolate; text-align: left; }
+.pcard-photo, .pcard-image-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pcard-photo { display: block; object-fit: cover; transition: transform .55s cubic-bezier(.2,.8,.2,1), filter .35s; }
+.pcard-image-shade { z-index: 1; pointer-events: none; background: linear-gradient(180deg, #100d1b57, transparent 34%, #100d1b13 58%, #100d1bd1); }
+.scene-note { position: absolute; z-index: 2; inset: auto 14px 12px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: .64rem; font-weight: 850; letter-spacing: .14em; text-shadow: 0 2px 12px #000; pointer-events: none; }
+.scene-note i { margin-left: auto; font-size: 1rem; font-style: normal; opacity: .8; }
+.scene-note-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 14px var(--primary); }
+.pcard:hover .pcard-photo, .pcard:focus-within .pcard-photo { transform: scale(1.055); }
+.pcard.locked .pcard-photo { filter: saturate(.62) brightness(.78); }
+.pcard.locked:hover .pcard-photo, .pcard.locked:focus-within .pcard-photo { filter: saturate(.8) brightness(.88); }
+.pcard-title b { letter-spacing: -.02em; }
+
+@media (max-width: 760px) {
+  .hero2 { grid-template-columns: 1fr; gap: 14px; padding-top: 46px; }
+  .hero2-copy { width: 100%; }
+  .hero2-copy h1 { max-width: 12ch; }
+  .hero-worlds { width: min(100%, 560px); justify-self: center; height: clamp(280px, 70vw, 380px); margin-top: 8px; }
+  .hero2 .glow { width: 100%; }
+}
+@media (max-width: 440px) {
+  .hero-worlds { height: 270px; }
+  .hero-world-main { inset: 0 13% 10% 0; }
+  .hero-world-side { inset: 30% 0 0 48%; }
+  .hero-world-caption { inset: auto 12px 13px; }
+  .hero-world-caption small { font-size: .56rem; }
+  .hero-world-stamp { padding: 8px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard-photo { transition: none; }
+  .hero-world-main, .hero-world-side { transform: none; }
+}

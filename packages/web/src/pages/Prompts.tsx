@@ -4,7 +4,8 @@ import { DIFFICULTY, TEMPLATE_CATEGORIES, type Difficulty } from '@dopamine/core
 import { MapPreview } from '../art';
 import { Icon } from '../icons';
 import { ApiErr, get, post, useAsync } from '../lib/api';
-import { useAuth, useReducedMotion } from '../lib/auth';
+import { useAuth } from '../lib/auth';
+import { templateVisual } from '../lib/templateImages';
 import { Reveal, RollingHeadline } from '../motion';
 import { Async, Badge, Button, CardSkeletons, Dialog, EmptyState, LinkButton, Tabs, useToast, usePageTitle } from '../ui';
 import { PricingPlans } from './Pricing';
@@ -20,13 +21,15 @@ export async function copyPrompt(t: Tpl, toast: (m: string, k?: 'ok' | 'err') =>
 
 /** Gallery card. The preview plays when the card is hovered or focused. */
 export function PromptCard({ t, onOpen, selected }: { t: Tpl; onOpen: (t: Tpl) => void; selected?: boolean }) {
-  const reduce = useReducedMotion(); const [on, setOn] = useState(false); const toast = useToast();
-  const d = DIFFICULTY[t.difficulty];
+  const toast = useToast();
+  const d = DIFFICULTY[t.difficulty]; const visual = templateVisual(t);
   return (
-    <article className={`pcard ${t.locked ? 'locked' : ''}`} onMouseEnter={() => setOn(true)} onMouseLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
+      <article className={`pcard ${t.locked ? 'locked' : ''}`}>
       <div className="pcard-frame">
       <button type="button" className="pcard-media" aria-label={`${t.title}${t.locked ? ' (Premium)' : ''}: open details`} aria-pressed={selected} onClick={() => onOpen(t)}>
-        <MapPreview tpl={t} playing={on && !reduce} />
+        <img className="pcard-photo" src={visual.src} alt={visual.alt} loading="lazy" decoding="async" />
+        <span className="pcard-image-shade" aria-hidden="true" />
+        <span className="scene-note"><span className="scene-note-dot" />GAME WORLD <i aria-hidden="true">↗</i></span>
         <span className="pcard-tags"><Badge>{t.category}</Badge>{t.tier === 'PREMIUM' ? <Badge tone="brand"><Icon name={t.locked ? 'lock' : 'check'} size={13} />Premium</Badge> : <Badge tone="success">Free</Badge>}</span>
       </button>
       <div className="pcard-actions">
@@ -104,11 +107,18 @@ export default function PromptsHome() {
     <div className="page-wide">
       <section className="hero2" aria-label="Welcome">
         <div className="glow" aria-hidden />
-        <span className="pill-new">{total ? `${total} ready-to-use game prompts` : 'Ready-to-use game prompts'}</span>
-        <RollingHeadline parts={[{ text: 'Make' }, { text: 'your', em: true }, { text: 'next game in minutes' }]} />
-        <p className="lead" style={{ maxWidth: '52ch' }}>Pick a prompt, make it yours and generate a two-player game. Playtest it with a friend, publish it, and send the link.</p>
-        <div className="row" style={{ justifyContent: 'center' }}><a className="cta-lg" href="#pricing">Go Premium <span aria-hidden>→</span></a><LinkButton to="/explore" size="lg">Play a game</LinkButton></div>
-        <p className="small muted">Free to start. Players never pay. {me ? '' : 'No card needed.'}</p>
+        <div className="hero2-copy">
+          <span className="pill-new">{total ? `${total} ready-to-use game prompts` : 'Ready-to-use game prompts'}</span>
+          <RollingHeadline parts={[{ text: 'Make' }, { text: 'your', em: true }, { text: 'next game in minutes' }]} />
+          <p className="lead" style={{ maxWidth: '52ch' }}>Pick a world, make it yours and build a two-player adventure. Playtest it with a friend, publish it, and send the link.</p>
+          <div className="row hero2-actions"><a className="cta-lg" href="#pricing">Go Premium <span aria-hidden>→</span></a><LinkButton to="/explore" size="lg">Play a game</LinkButton></div>
+          <p className="small muted">Free to start. Players never pay. {me ? '' : 'No card needed.'}</p>
+        </div>
+        <div className="hero-worlds" aria-label="A glimpse of the game worlds">
+          <div className="hero-world hero-world-main"><img src="/images/templates/neon-city.webp" alt="Rainy neon city street at night" /><span className="hero-world-caption"><b>Neon after dark</b><small>01 — CITY ESCAPE</small></span></div>
+          <div className="hero-world hero-world-side"><img src="/images/templates/canyon-road.webp" alt="Winding road through a red-rock canyon" loading="lazy" /><span className="hero-world-caption"><b>One last route</b><small>02 — OPEN ROAD</small></span></div>
+          <div className="hero-world hero-world-stamp"><b>54</b><span>worlds<br />to explore</span></div>
+        </div>
       </section>
       <Async state={tpl} skeleton={<CardSkeletons n={8} />}>{(d) => <PromptGallery templates={d.templates} onOpen={setOpen} />}</Async>
 
