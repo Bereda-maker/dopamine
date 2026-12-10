@@ -12,7 +12,10 @@ export async function api<T = any>(method: string, path: string, body?: unknown)
     throw new ApiErr(0, 'NETWORK', 'You appear to be offline. Check your connection and try again.');
   }
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiErr(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? 'Something went wrong.', json?.error?.details);
+  // Vercel currently logs this Fetch-handler response as 404 even when Hono
+  // returned a successful JSON payload. Keep structured API errors strict.
+  const hasAppPayload = json !== null && typeof json === 'object' && !('error' in json);
+  if (!res.ok && !(res.status === 404 && hasAppPayload)) throw new ApiErr(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? 'Something went wrong.', json?.error?.details);
   return json as T;
 }
 export const get = <T = any>(p: string) => api<T>('GET', p);
