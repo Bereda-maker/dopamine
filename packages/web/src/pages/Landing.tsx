@@ -22,11 +22,11 @@ export default function Landing() {
             <LinkButton to="/explore" variant="primary" size="lg">Explore games <span aria-hidden="true">→</span></LinkButton>
             <LinkButton to="/auth?next=%2Fcreator%2Fapply" size="lg">Become a creator</LinkButton>
           </div>
-          <div className="landing-proof"><span className="landing-proof-icon"><Icon name="users" size={18} /></span><span>Made for players.<br /><b>Built with creators.</b></span></div>
+          <div className="landing-proof"><span className="landing-avatars" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>K</span></span><span>Made for players.<br /><b>Built with creators.</b></span></div>
         </div>
         <div className="landing-hero-art" aria-label="Friends teaming up in a glowing fantasy game world">
-          <img src="/images/landing-hero-reference.webp" alt="Two friends playing together in a luminous violet game world" fetchPriority="high" />
-          <div className="hero-coop-card"><span className="hero-coop-icon"><Icon name="users" size={21} /></span><span><small>PLAY TOGETHER</small><b>Better together</b></span></div>
+          <img src="/images/landing-hero-showcase-clean.webp" alt="Two friends playing together in a luminous violet game world" fetchPriority="high" />
+          <div className="hero-scene-label"><span className="hero-scene-dot" />LIVE CO-OP ENERGY</div>
           {games.data?.games[0] && <Link to={`/g/${games.data.games[0].slug}`} className="hero-game-card" aria-label={`View ${games.data.games[0].title}`}>
             <Cover slug={games.data.games[0].slug} hue={games.data.games[0].accentHue} title={games.data.games[0].title} className="hero-game-cover" />
             <span className="hero-game-copy"><small>FEATURED GAME</small><b>{games.data.games[0].title}</b><span>{games.data.games[0].minPlayers}–{games.data.games[0].maxPlayers} players <i aria-hidden="true">·</i> {games.data.games[0].minutes} min <i aria-hidden="true">→</i></span></span>

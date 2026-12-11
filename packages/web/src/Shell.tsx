@@ -31,14 +31,16 @@ function ThemeToggle() {
 }
 
 function MarketingHeader() {
+  const [announcementOpen, setAnnouncementOpen] = useState(true);
   return <>
-    <aside className="announcement-bar" aria-label="Latest announcement">
+    {announcementOpen && <aside className="announcement-bar" aria-label="Latest announcement">
       <div className="announcement-content">
         <span className="announcement-pill"><Icon name="wand" size={14} />EXPLORE GAME</span>
         <span className="announcement-copy"><b>A new way to play together</b><span>is here.</span></span>
         <Link className="announcement-action" to="/auth?mode=up"><span>Join</span><span className="announcement-arrow" aria-hidden="true">→</span></Link>
+        <button className="announcement-dismiss" type="button" aria-label="Dismiss announcement" onClick={() => setAnnouncementOpen(false)}><Icon name="x" size={15} /></button>
       </div>
-    </aside>
+    </aside>}
     <header className="header marketing-header">
       <Logo />
       <nav className="marketing-nav" aria-label="Main navigation">
