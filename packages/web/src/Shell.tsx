@@ -46,10 +46,10 @@ function MarketingHeader() {
       </nav>
       <div className="header-spacer" />
       <ThemeToggle />
-      <Link to="/auth" className="marketing-signin">Sign in</Link>
-      <Link to="/auth?mode=up" className="btn primary marketing-join">Create account <span aria-hidden="true">→</span></Link>
+      <Link to="/auth" className="marketing-signin">Log in</Link>
+      <Link to="/auth?mode=up" className="btn primary marketing-join">Get early access <span aria-hidden="true">→</span></Link>
       <span className="marketing-mobile-menu"><Menu trigger={({ toggle, open }) => <button className="icon-btn" type="button" onClick={toggle} aria-label="Open navigation menu" aria-haspopup="menu" aria-expanded={open}><Icon name="menu" /></button>}>
-        {(close) => <><a href="#featured-games" role="menuitem" onClick={close}>Discover</a><a href="#how-it-works" role="menuitem" onClick={close}>How it works</a><a href="#creators" role="menuitem" onClick={close}>For creators</a><a href="#about" role="menuitem" onClick={close}>About</a><Link to="/auth" role="menuitem" onClick={close}>Sign in</Link></>}
+        {(close) => <><a href="#featured-games" role="menuitem" onClick={close}>Discover</a><a href="#how-it-works" role="menuitem" onClick={close}>How it works</a><a href="#creators" role="menuitem" onClick={close}>For creators</a><a href="#about" role="menuitem" onClick={close}>About</a><Link to="/auth" role="menuitem" onClick={close}>Log in</Link></>}
       </Menu></span>
     </header>
   </>;
