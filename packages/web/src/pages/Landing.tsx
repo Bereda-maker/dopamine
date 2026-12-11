@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPreview } from '../art';
+import { Cover, MapPreview } from '../art';
 import { Icon } from '../icons';
 import { get, type GameCardData, useAsync } from '../lib/api';
 import { Async, CardSkeletons, GameCard, LinkButton, usePageTitle } from '../ui';
@@ -15,20 +15,22 @@ export default function Landing() {
     <div className="page-wide marketing-page">
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-copy">
-          <span className="landing-eyebrow"><i aria-hidden="true" /> A better kind of game night</span>
-          <h1 id="landing-title">Make a plan.<br /><em>Make it together.</em></h1>
-          <p className="landing-lead">Choose a cooperative game, invite a friend, and figure it out together—one decision at a time.</p>
+          <span className="landing-eyebrow"><Icon name="wand" size={15} /> THE NEXT GENERATION OF SOCIAL GAMING</span>
+          <h1 id="landing-title">Games are better<br />when you’re in<br /><em>them together.</em></h1>
+          <p className="landing-lead">Discover original co-op games, challenge your friends, and see what you can solve together.</p>
           <div className="landing-actions">
             <LinkButton to="/explore" variant="primary" size="lg">Explore games <span aria-hidden="true">→</span></LinkButton>
-            <LinkButton to="/prompts" size="lg">Browse game prompts</LinkButton>
+            <LinkButton to="/auth?next=%2Fcreator%2Fapply" size="lg">Become a creator</LinkButton>
           </div>
-          <p className="landing-reassurance">Every round is free. Results are simulated; no prizes are awarded.</p>
+          <div className="landing-proof"><span className="landing-proof-icon"><Icon name="users" size={18} /></span><span>Made for players.<br /><b>Built with creators.</b></span></div>
         </div>
-        <div className="landing-hero-art">
-          <img src="/images/landing-hero.webp" alt="Two friends playing a cooperative game in a glowing, imaginative night world" fetchPriority="high" />
-          <span className="hero-art-caption"><i aria-hidden="true" /> CO-OP STARTS HERE</span>
-          <span className="hero-art-orbit hero-art-orbit-one" aria-hidden="true" />
-          <span className="hero-art-orbit hero-art-orbit-two" aria-hidden="true" />
+        <div className="landing-hero-art" aria-label="Friends teaming up in a glowing fantasy game world">
+          <img src="/images/landing-hero-reference.webp" alt="Two friends playing together in a luminous violet game world" fetchPriority="high" />
+          <div className="hero-coop-card"><span className="hero-coop-icon"><Icon name="users" size={21} /></span><span><small>PLAY TOGETHER</small><b>Better together</b></span></div>
+          {games.data?.games[0] && <Link to={`/g/${games.data.games[0].slug}`} className="hero-game-card" aria-label={`View ${games.data.games[0].title}`}>
+            <Cover slug={games.data.games[0].slug} hue={games.data.games[0].accentHue} title={games.data.games[0].title} className="hero-game-cover" />
+            <span className="hero-game-copy"><small>FEATURED GAME</small><b>{games.data.games[0].title}</b><span>{games.data.games[0].minPlayers}–{games.data.games[0].maxPlayers} players <i aria-hidden="true">·</i> {games.data.games[0].minutes} min <i aria-hidden="true">→</i></span></span>
+          </Link>}
         </div>
       </section>
 
@@ -61,7 +63,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="landing-coop" aria-labelledby="coop-title">
+      <section className="landing-coop" id="about" aria-labelledby="coop-title">
         <div className="coop-copy">
           <span className="landing-kicker">TWO ROLES. ONE PLAN.</span>
           <h2 id="coop-title">The best move is a conversation.</h2>
