@@ -248,6 +248,7 @@ describe('header, how it works, contact and theme', () => {
     mockFetch((url) => (url.startsWith('/api/me') ? { status: 401, body: {} } : { body: {} }));
     render(<MemoryRouter initialEntries={['/prompts']}><AuthProvider><ToastProvider><Routes><Route element={<PlayerShell />}><Route path="prompts" element={<p>page</p>} /></Route></Routes></ToastProvider></AuthProvider></MemoryRouter>);
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(document.querySelector('.logo-mark')).toHaveAttribute('src', '/images/dopamine-mark.png');
     for (const label of ['Home', 'Studio', 'How it works', 'Pricing', 'Help', 'Contact', 'About']) expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Studio' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByRole('link', { name: 'Academy' })).not.toBeInTheDocument();
