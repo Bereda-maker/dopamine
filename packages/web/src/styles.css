@@ -748,3 +748,59 @@ svg.pv { width: 100%; height: 100%; display: block; }
 .marketing-discover-trigger .nav-chevron svg { display: block; }
 .marketing-discover-trigger:hover .nav-chevron, .marketing-discover-trigger[aria-expanded='true'] .nav-chevron { color: #879BFF; }
 .marketing-discover-trigger[aria-expanded='true'] .nav-chevron { transform: rotate(-90deg); }
+
+
+/* Shared navigation: one reference-inspired header across the site and workspaces. */
+.marketing-header { width: 100%; max-width: none; min-height: 72px; margin: 0; padding: 12px clamp(18px, 4vw, 72px); border: 0; border-bottom: 1px solid rgba(224, 214, 255, .12); border-radius: 0; background: rgba(16, 13, 24, .92); box-shadow: 0 10px 32px rgba(0, 0, 0, .14), inset 0 1px rgba(255, 255, 255, .035); backdrop-filter: blur(22px) saturate(140%); }
+.marketing-header .header-spacer { display: block; }
+.marketing-nav { position: static; display: flex; flex: 0 1 auto; align-items: center; gap: 2px; margin: 0 0 0 auto; padding: 4px; border: 1px solid rgba(224, 214, 255, .13); border-radius: 999px; background: rgba(255, 255, 255, .035); transform: none; }
+.marketing-nav a { min-height: 40px; padding: 8px clamp(9px, 1vw, 15px); color: rgba(242, 237, 252, .76); font-size: clamp(.76rem, .86vw, .9rem); font-weight: 700; }
+.marketing-nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.marketing-nav a[aria-current='page'] { color: #17131e; background: #f8f5f2; box-shadow: 0 2px 12px rgba(0, 0, 0, .15); }
+.marketing-nav a[href$="#about"] { white-space: nowrap; }
+.marketing-header .marketing-join { min-width: 0; min-height: 44px; padding-inline: 21px; border: 0; border-radius: 999px; background: #f8f5f2; color: #19151f; box-shadow: none; font-size: .92rem; }
+.marketing-header .marketing-join:hover { background: #fff; filter: none; }
+.marketing-header .theme-toggle { flex: none; width: 44px; height: 44px; border-color: rgba(224, 214, 255, .16); background: transparent; }
+.marketing-search { display: inline-flex; flex: none; }
+.marketing-mobile-menu { display: none; }
+.marketing-header .marketing-mobile-menu .icon-btn { border: 1px solid rgba(224, 214, 255, .16); background: rgba(255, 255, 255, .035); }
+@media (min-width: 1200px) {
+  .marketing-nav { position: absolute; left: 50%; margin-left: 0; transform: translateX(-50%); }
+}
+@media (max-width: 1199px) {
+  .marketing-nav { display: none; }
+  .marketing-mobile-menu { display: inline-flex; }
+  .marketing-header { gap: 10px; }
+  .marketing-header .header-spacer { flex: 1; }
+}
+@media (max-width: 600px) {
+  .marketing-header { min-height: 60px; padding: 9px 5vw; gap: 8px; }
+  .marketing-header .theme-toggle { display: none; }
+  .marketing-header .marketing-join { min-height: 40px; padding-inline: 14px; font-size: .84rem; }
+}
+@media (max-width: 390px) {
+  .marketing-header .marketing-join { padding-inline: 11px; font-size: .78rem; }
+}
+
+.contact-page { display: grid; gap: clamp(26px, 5vw, 52px); padding-top: clamp(34px, 6vw, 72px); }
+.contact-hero { display: grid; justify-items: start; gap: 14px; max-width: 760px; }
+.contact-hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); letter-spacing: -.045em; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.contact-card { display: grid; align-content: start; justify-items: start; gap: 13px; min-height: 260px; padding: clamp(20px, 3vw, 30px); border: 1px solid var(--border); border-radius: var(--r-lg); background: linear-gradient(145deg, color-mix(in srgb, var(--card) 92%, var(--primary) 8%), var(--card) 72%); }
+.contact-card h2 { font-size: 1.4rem; }
+.contact-card p { line-height: 1.7; }
+.contact-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--border)); border-radius: 14px; background: color-mix(in srgb, var(--primary) 12%, var(--card)); color: var(--primary); font-size: 1.3rem; }
+.contact-text-link { align-self: center; color: var(--text); font-size: .9rem; font-weight: 750; text-decoration: none; }
+.contact-text-link:hover { color: var(--primary); }
+.contact-note { color: var(--muted); font-size: .86rem; }
+@media (prefers-reduced-motion: reduce) { .marketing-nav a, .marketing-header .marketing-join { transition: none; } }
+
+.about-page { display: grid; gap: clamp(24px, 4vw, 42px); padding-top: clamp(34px, 6vw, 72px); }
+.about-hero { display: grid; justify-items: start; gap: 16px; max-width: 880px; }
+.about-hero h1 { max-width: 14ch; font-size: clamp(2.7rem, 6.5vw, 5rem); letter-spacing: -.05em; }
+.about-hero .lead { max-width: 60ch; }
+.about-panel { display: grid; gap: 20px; padding: clamp(22px, 4vw, 40px); border: 1px solid var(--border); border-radius: var(--r-lg); background: radial-gradient(ellipse at 5% 5%, color-mix(in srgb, var(--secondary) 12%, transparent), transparent 48%), var(--surface); }
+.about-panel h2 { margin-top: 10px; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.about-panel p { max-width: 75ch; line-height: 1.8; }
+.about-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.about-note { color: var(--muted); font-size: .86rem; }

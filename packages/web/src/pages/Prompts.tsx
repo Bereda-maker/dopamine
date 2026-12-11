@@ -94,7 +94,7 @@ export function PromptGallery({ templates, onOpen, selectedId }: { templates: Tp
 export function SiteFooter() {
   return (
     <footer className="footer2"><div className="row between"><Logo />
-      <nav aria-label="Footer"><Link to="/explore">Games</Link><Link to="/prompts">Prompts</Link><Link to="/academy">Academy</Link><Link to="/help">Help and support</Link><Link to="/help#terms">Terms of use (draft)</Link><Link to="/help#privacy">Privacy policy (draft)</Link><Link to="/help#cookies">Cookies</Link></nav></div>
+      <nav aria-label="Footer"><Link to="/explore">Games</Link><Link to="/prompts">Prompts</Link><Link to="/how-it-works">How it works</Link><Link to="/help">Help</Link><Link to="/contact">Contact</Link><Link to="/about">About</Link><Link to="/help#terms">Terms of use (draft)</Link><Link to="/help#privacy">Privacy policy (draft)</Link><Link to="/help#cookies">Cookies</Link></nav></div>
       <p>© 2026 Dopamine. For adults aged 18 and over. Every round is free and results are simulated. No prizes are awarded.</p></footer>
   );
 }
@@ -125,8 +125,8 @@ export default function PromptsHome() {
       <section className="section-xl" id="pricing" aria-label="Pricing"><Reveal><h2>Pricing</h2><p className="lead" style={{ marginTop: 12 }}>Free to start. Premium when you want more room.</p></Reveal>
         <Reveal><PricingPlans billing={tpl.data?.billing ?? { mode: 'disabled', priceCents: null }} plan={null} role={!me ? 'guest' : me.roles.includes('creator') ? 'creator' : 'player'} /></Reveal></section>
 
-      <section className="section-xl" aria-label="Academy"><Reveal><div className="row between"><h2>Academy</h2><Link to="/academy" className="small">All guides</Link></div></Reveal>
-        <div className="guides">{GUIDES.slice(0, 3).map((g, i) => <Reveal key={g.slug} delay={i * 80}><Link to={`/academy/${g.slug}`} className="guide"><Badge>{g.minutes} min read</Badge><h3>{g.title}</h3><p className="text2 small">{g.summary}</p></Link></Reveal>)}</div></section>
+      <section className="section-xl" aria-label="Creator guides"><Reveal><div className="row between"><h2>Creator guides</h2><Link to="/how-it-works" className="small">How it works and all guides</Link></div></Reveal>
+        <div className="guides">{GUIDES.slice(0, 3).map((g, i) => <Reveal key={g.slug} delay={i * 80}><Link to={`/how-it-works/${g.slug}`} className="guide"><Badge>{g.minutes} min read</Badge><h3>{g.title}</h3><p className="text2 small">{g.summary}</p></Link></Reveal>)}</div></section>
       <SiteFooter />
       {open && <TemplateDialog t={open} onClose={() => setOpen(null)} />}
     </div>

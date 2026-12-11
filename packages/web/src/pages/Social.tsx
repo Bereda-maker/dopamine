@@ -143,7 +143,7 @@ export function Help() {
       {sec('terms', 'Terms of use (draft)', <p className="text2">By using Dopamine you agree to use it lawfully and respectfully. These terms are a placeholder pending legal review.</p>)}
       {sec('privacy', 'Privacy policy (draft)', <p className="text2">We store your account details, your gameplay history and your settings so the product works. You control who sees your activity in Settings, Privacy, and you can delete your account at any time. This text is a placeholder pending legal review.</p>)}
       {sec('cookies', 'Cookies and storage (draft)', <p className="text2">Dopamine uses one essential cookie to keep you signed in. It is not used for advertising or tracking. Your browser also stores your theme choice, recent searches and which games you have seen the first-time tips for. No third-party analytics or advertising cookies are set. This text is a placeholder pending legal review.</p>)}
-      {sec('support', 'Contact support', email ? <p>Email <a href={`mailto:${email}`}>{email}</a></p> : <p className="text2">Use the Report buttons for safety issues. A support contact will be listed here once it is configured.</p>)}
+      {sec('support', 'Contact support', email ? <p>Email <a href={`mailto:${email}`}>{email}</a>, or visit the <Link to="/contact">Contact page</Link> for other support options.</p> : <><p className="text2">Use the Report buttons for safety issues. A support email is not configured for this deployment.</p><p className="text2">See the <Link to="/contact">Contact page</Link> for the available support routes.</p></>)}
     </div>
   );
 }

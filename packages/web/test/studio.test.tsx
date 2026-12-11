@@ -6,7 +6,9 @@ import { checkPrompt, TEMPLATES } from '@dopamine/core';
 import { AuthProvider } from '../src/lib/auth';
 import { KineticHeadline, Marquee } from '../src/motion';
 import PromptsHome, { PromptCard, TemplateDialog } from '../src/pages/Prompts';
-import { AcademyGuide, AcademyHome } from '../src/pages/Academy';
+import { AcademyGuide, AcademyHome, AcademyRedirect } from '../src/pages/Academy';
+import Contact from '../src/pages/Contact';
+import About from '../src/pages/About';
 import { PlayerShell } from '../src/Shell';
 import { MapPreview } from '../src/art';
 import { applyTheme } from '../src/lib/theme';
@@ -241,28 +243,41 @@ describe('map preview', () => {
   });
 });
 
-describe('header, academy and theme', () => {
-  it('has the Games | Prompts toggle, a NEW badge on Academy, Submit and Sign up for visitors', async () => {
+describe('header, how it works, contact and theme', () => {
+  it('shows the shared requested navigation and sign-up action for visitors', async () => {
     mockFetch((url) => (url.startsWith('/api/me') ? { status: 401, body: {} } : { body: {} }));
     render(<MemoryRouter initialEntries={['/prompts']}><AuthProvider><ToastProvider><Routes><Route element={<PlayerShell />}><Route path="prompts" element={<p>page</p>} /></Route></Routes></ToastProvider></AuthProvider></MemoryRouter>);
-    const group = screen.getByRole('group', { name: 'Library' });
-    expect(group.querySelector('a[href="/prompts"]')).toHaveAttribute('aria-current', 'page');
-    expect(group.querySelector('a[href="/"]')).not.toHaveAttribute('aria-current');
-    expect(screen.getAllByText('NEW').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Submit' })[0]).toHaveAttribute('href', '/auth?next=%2Fcreator%2Fapply');
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    for (const label of ['Home', 'Studio', 'How it works', 'Pricing', 'Help', 'Contact', 'About']) expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Studio' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Academy' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/auth?mode=up');
     expect(screen.queryByRole('navigation', { name: 'Primary' }) && document.querySelector('.bottom-nav')).toBeNull(); // no bottom bar for visitors
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    expect(screen.getByRole('menuitem', { name: 'How it works' })).toHaveAttribute('href', '/how-it-works');
+    expect(screen.getByRole('menuitem', { name: 'About' })).toHaveAttribute('href', '/about');
   });
-  it('Academy lists the guides and each guide renders its content', () => {
+  it('combines player steps and creator guides, and renders guide content', () => {
     const { unmount } = render(<MemoryRouter><AcademyHome /></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: 'How it works' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Easy to start. Better together.' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /min read/ }).length).toBeGreaterThanOrEqual(6); unmount();
-    render(<MemoryRouter initialEntries={['/academy/the-quality-meter']}><Routes><Route path="/academy/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
+    render(<MemoryRouter initialEntries={['/how-it-works/the-quality-meter']}><Routes><Route path="/how-it-works/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: 'How the quality meter works' })).toBeInTheDocument();
     expect(screen.getByText(/starts at 40/)).toBeInTheDocument();
   });
   it('Academy shows a way out for an unknown guide', () => {
-    render(<MemoryRouter initialEntries={['/academy/nope']}><Routes><Route path="/academy/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
+    render(<MemoryRouter initialEntries={['/how-it-works/nope']}><Routes><Route path="/how-it-works/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
     expect(screen.getByText('We could not find that guide')).toBeInTheDocument();
+  });
+  it('redirects legacy Academy guide links and includes a dedicated Contact page', async () => {
+    render(<MemoryRouter initialEntries={['/academy/the-quality-meter']}><Routes><Route path="/academy/:slug" element={<AcademyRedirect />} /><Route path="/how-it-works/:slug" element={<AcademyGuide />} /></Routes></MemoryRouter>);
+    expect(await screen.findByRole('heading', { level: 1, name: 'How the quality meter works' })).toBeInTheDocument();
+    render(<MemoryRouter><Contact /></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: 'Contact Dopamine' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Safety and support options' })).toHaveAttribute('href', '/help#safety');
+    render(<MemoryRouter><About /></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 1, name: /Games are better when you’re in them together/ })).toBeInTheDocument();
   });
   it('theme: dark by default, light on request, device preference when asked', () => {
     applyTheme('DARK'); expect(document.documentElement.dataset.theme).toBe('dark');

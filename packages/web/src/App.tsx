@@ -4,7 +4,7 @@ import { AreaShell, PlayerShell, Protected } from './Shell';
 import { Skeleton } from './ui';
 import Home from './pages/Home';
 import PromptsHome from './pages/Prompts';
-import { AcademyGuide, AcademyHome } from './pages/Academy';
+import { AcademyGuide, AcademyHome, AcademyRedirect } from './pages/Academy';
 import { useAuth } from './lib/auth';
 import Explore from './pages/Explore';
 import GameDetail from './pages/GameDetail';
@@ -14,6 +14,8 @@ import Room from './pages/Room';
 import { Activity, CreatorProfile, Following, Help, NotFound, Profile, Saved } from './pages/Social';
 import Settings from './pages/Settings';
 import Landing from './pages/Landing';
+import Contact from './pages/Contact';
+import About from './pages/About';
 
 const PromptStudio = lazy(() => import('./pages/PromptStudio'));
 const Plans = lazy(() => import('./pages/Pricing'));
@@ -38,8 +40,10 @@ export default function App() {
           <Route index element={<HomeOrLanding />} />
           <Route path="prompts" element={<PromptsHome />} />
           <Route path="create" element={<Navigate to="/prompts" replace />} />
-          <Route path="academy" element={<AcademyHome />} />
-          <Route path="academy/:slug" element={<AcademyGuide />} />
+          <Route path="how-it-works" element={<AcademyHome />} />
+          <Route path="how-it-works/:slug" element={<AcademyGuide />} />
+          <Route path="academy" element={<AcademyRedirect />} />
+          <Route path="academy/:slug" element={<AcademyRedirect />} />
           <Route path="explore" element={<Explore />} />
           <Route path="g/:slug" element={<GameDetail />} />
           <Route path="join/:code" element={<Join />} />
@@ -51,6 +55,8 @@ export default function App() {
           <Route path="saved" element={<Protected><Saved /></Protected>} />
           <Route path="settings" element={<Protected><Settings /></Protected>} />
           <Route path="help" element={<Help />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="about" element={<About />} />
           <Route path="auth" element={<Auth />} />
           <Route path="play/:code" element={<Protected><Room /></Protected>} />
           <Route path="creator/apply" element={<Protected><Studio page="apply" /></Protected>} />
