@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Icon } from './icons';
 import { useAuth } from './lib/auth';
+import { patch } from './lib/api';
+import { applyTheme, type ThemeChoice } from './lib/theme';
 import { Avatar, Button, IconButton, LinkButton, Logo, Menu, SearchBox, Skeleton } from './ui';
 
 function SubmitLink({ className, onClick }: { className?: string; onClick?: () => void }) {
@@ -9,15 +12,52 @@ function SubmitLink({ className, onClick }: { className?: string; onClick?: () =
   return <Link to={to} className={className} onClick={onClick}>Submit</Link>;
 }
 
+function ThemeToggle() {
+  const { me, refresh } = useAuth();
+  const accountTheme = me?.settings.accessibility.theme;
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    if (accountTheme === 'LIGHT') setLight(true);
+    else if (accountTheme === 'DARK') setLight(false);
+    else setLight(getComputedStyle(document.documentElement).colorScheme === 'light');
+  }, [me?.id, accountTheme]);
+  const toggle = () => {
+    const next: ThemeChoice = light ? 'DARK' : 'LIGHT';
+    applyTheme(next);
+    setLight(next === 'LIGHT');
+    if (me) void patch('/me/settings', { accessibility: { theme: next } }).then(() => refresh()).catch(() => {});
+  };
+  return <button className="icon-btn theme-toggle" type="button" onClick={toggle} aria-label="Night mode" aria-pressed={!light} title={light ? 'Switch to night mode' : 'Switch to light mode'}><Icon name={light ? 'moon' : 'sun'} /><span className="sr-only">{light ? 'Night theme is off' : 'Night theme is on'}</span></button>;
+}
+
+function MarketingHeader() {
+  return <>
+    <div className="announcement-bar"><span>Good games are better together.</span><Link to="/explore">Find your next game <span aria-hidden="true">→</span></Link></div>
+    <header className="header marketing-header">
+      <Logo />
+      <nav className="marketing-nav" aria-label="Main navigation">
+        <a href="#featured-games">Games</a><a href="#how-it-works">How it works</a><a href="#creators">For creators</a><a href="#faq">FAQ</a>
+      </nav>
+      <div className="header-spacer" />
+      <ThemeToggle />
+      <Link to="/auth" className="marketing-signin">Sign in</Link>
+      <Link to="/auth?mode=up" className="btn primary marketing-join">Get started</Link>
+      <span className="marketing-mobile-menu"><Menu trigger={({ toggle, open }) => <button className="icon-btn" type="button" onClick={toggle} aria-label="Open navigation menu" aria-haspopup="menu" aria-expanded={open}><Icon name="menu" /></button>}>
+        {(close) => <><a href="#featured-games" role="menuitem" onClick={close}>Games</a><a href="#how-it-works" role="menuitem" onClick={close}>How it works</a><a href="#creators" role="menuitem" onClick={close}>For creators</a><a href="#faq" role="menuitem" onClick={close}>FAQ</a><Link to="/auth" role="menuitem" onClick={close}>Sign in</Link></>}
+      </Menu></span>
+    </header>
+  </>;
+}
+
 export function PlayerShell() {
   const { me, logout } = useAuth(); const unread = me?.unreadNotifications ?? 0; const { pathname } = useLocation();
-  const onPrompts = pathname.startsWith('/prompts') || pathname.startsWith('/academy') || (!me && pathname === '/');
+  const onPrompts = pathname.startsWith('/prompts') || pathname.startsWith('/academy');
   const studio = me?.roles.includes('creator') ? '/creator/studio' : '/prompts';
   const nav = [{ to: '/', label: 'Home', icon: 'home', end: true }, { to: '/explore', label: 'Explore', icon: 'compass' }, { to: '/following', label: 'Following', icon: 'heart' }, { to: '/activity', label: 'Activity', icon: 'bell' }];
   return (
     <div className="app">
       <a href="#main" className="skip">Skip to content</a>
-      <header className="header">
+      {!me && pathname === '/' ? <MarketingHeader /> : <header className="header">
         <Logo />
         <div className="seg" role="group" aria-label="Library"><Link to="/" className={!onPrompts ? 'on' : ''} aria-current={!onPrompts ? 'page' : undefined}>Games</Link><Link to="/prompts" className={onPrompts ? 'on' : ''} aria-current={onPrompts ? 'page' : undefined}>Prompts</Link></div>
         <nav className="nav-top hide-sm" aria-label="Primary">
@@ -29,6 +69,7 @@ export function PlayerShell() {
           <NavLink to="/help" className="nav-link">Help</NavLink>
         </nav>
         <div className="header-spacer" />
+        <ThemeToggle />
         <span className="hide-xxs"><IconButton icon="search" label="Search games" to="/explore?focus=1" /></span>
         <span className="only-sm"><Menu trigger={({ toggle, open }) => <button className="icon-btn" onClick={toggle} aria-label="Menu" aria-haspopup="menu" aria-expanded={open}><Icon name="menu" /></button>}>
           {(close) => (<>
@@ -57,7 +98,7 @@ export function PlayerShell() {
             </Menu>
           </>
         ) : <Link to="/auth?mode=up" className="cta-lg hide-xs" style={{ minHeight: 40, padding: '8px 20px', fontSize: '.95rem' }}>Sign up</Link>}
-      </header>
+      </header>}
       <main id="main" className="shell-main" tabIndex={-1}><Outlet /></main>
       {me && <nav className="bottom-nav" aria-label="Primary">
         {[...nav, { to: '/me', label: 'Profile', icon: 'user' }].map((n) => (

@@ -15,6 +15,8 @@ const P: Record<string, string> = {
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5', warn: 'M12 3l10 18H2zM12 10v5M12 18v.5',
   car: 'M4 14l2-6h12l2 6v4h-3v-2H7v2H4zM7 14h.01M17 14h.01', arrow: 'M12 5v14M6 11l6-6 6 6', logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', wand: 'M4 20L16 8M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z',
+  sun: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0z',
+  moon: 'M20.8 13A8.5 8.5 0 0 1 11 3.2 8.8 8.8 0 1 0 20.8 13z',
 };
 export function Icon({ name, size = 22, label }: { name: string; size?: number; label?: string }) {
   return (

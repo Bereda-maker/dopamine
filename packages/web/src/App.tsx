@@ -13,6 +13,7 @@ import Join from './pages/Join';
 import Room from './pages/Room';
 import { Activity, CreatorProfile, Following, Help, NotFound, Profile, Saved } from './pages/Social';
 import Settings from './pages/Settings';
+import Landing from './pages/Landing';
 
 const PromptStudio = lazy(() => import('./pages/PromptStudio'));
 const Plans = lazy(() => import('./pages/Pricing'));
@@ -26,7 +27,7 @@ const fallback = <div style={{ padding: 24 }} role="status" aria-label="Loading"
 function HomeOrLanding() {
   const { me, loading } = useAuth();
   if (loading) return fallback;
-  return me ? <Home /> : <PromptsHome />;
+  return me ? <Home /> : <Landing />;
 }
 
 export default function App() {
