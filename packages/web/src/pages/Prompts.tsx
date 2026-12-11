@@ -7,7 +7,7 @@ import { ApiErr, get, post, useAsync } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { templateVisual } from '../lib/templateImages';
 import { Reveal, RollingHeadline } from '../motion';
-import { Async, Badge, Button, CardSkeletons, Dialog, EmptyState, LinkButton, Tabs, useToast, usePageTitle } from '../ui';
+import { Async, Badge, Button, CardSkeletons, Dialog, EmptyState, LinkButton, Logo, Tabs, useToast, usePageTitle } from '../ui';
 import { PricingPlans } from './Pricing';
 import { GUIDES } from '../lib/academy';
 
@@ -93,7 +93,7 @@ export function PromptGallery({ templates, onOpen, selectedId }: { templates: Tp
 
 export function SiteFooter() {
   return (
-    <footer className="footer2"><div className="row between"><span className="logo" style={{ fontSize: '1.1rem' }}><span className="logo-mark" aria-hidden><i /><i /></span>dopamine</span>
+    <footer className="footer2"><div className="row between"><Logo />
       <nav aria-label="Footer"><Link to="/explore">Games</Link><Link to="/prompts">Prompts</Link><Link to="/academy">Academy</Link><Link to="/help">Help and support</Link><Link to="/help#terms">Terms of use (draft)</Link><Link to="/help#privacy">Privacy policy (draft)</Link><Link to="/help#cookies">Cookies</Link></nav></div>
       <p>© 2026 Dopamine. For adults aged 18 and over. Every round is free and results are simulated. No prizes are awarded.</p></footer>
   );

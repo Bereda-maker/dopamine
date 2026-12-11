@@ -7,7 +7,7 @@ import { ApiErr, type GameCardData } from './lib/api';
 export function usePageTitle(t: string) { useEffect(() => { document.title = `${t} · Dopamine`; }, [t]); }
 
 export function Logo({ to = '/' }: { to?: string }) {
-  return <Link to={to} className="logo" aria-label="Dopamine home"><span className="logo-mark" aria-hidden><i /><i /></span><span className="logo-word">dopamine</span></Link>;
+  return <Link to={to} className="logo" aria-label="Dopamine home"><svg className="logo-mark" viewBox="0 0 56 40" aria-hidden="true" focusable="false"><path fill="#ff5f8b" d="M27.6 2.3c-3.9-3-7.3 3.4-10.2 8.5-2.5 4.4-7.6 5.4-11.5 9.2-4.2 4.1-3.1 10.9 1.9 14.9 5.8 4.7 15.9 4.8 20.7-.2 4.4-4.5.2-8.4-5.4-10.6 4.6-2.7 9.5-9.7 8-15.7-.7-2.9-2.1-5-3.5-6.1Z"/><path fill="#879bff" d="M28.4 2.3c3.9-3 7.3 3.4 10.2 8.5 2.5 4.4 7.6 5.4 11.5 9.2 4.2 4.1 3.1 10.9-1.9 14.9-5.8 4.7-15.9 4.8-20.7-.2-4.4-4.5-.2-8.4 5.4-10.6-4.6-2.7-9.5-9.7-8-15.7.7-2.9 2.1-5 3.5-6.1Z"/><path fill="#fffaf0" d="m28 10.3 2.4 6.1 6.1 2.4-6.1 2.4-2.4 6.1-2.4-6.1-6.1-2.4 6.1-2.4 2.4-6.1Z"/></svg><span className="logo-word">dopamine</span></Link>;
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | ''; size?: 'sm' | 'lg' | ''; block?: boolean; loading?: boolean };
