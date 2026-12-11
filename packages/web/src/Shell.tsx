@@ -42,13 +42,21 @@ function MarketingHeader() {
     <header className="header marketing-header">
       <Logo />
       <nav className="marketing-nav" aria-label="Main navigation">
-        <a href="#featured-games">Discover <span className="nav-chevron" aria-hidden="true">⌄</span></a><a href="#how-it-works">How it works</a><a href="#creators">For creators</a><a href="#about">About</a>
+        <Menu trigger={({ toggle, open }) => <button className="marketing-nav-link marketing-discover-trigger" type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open}><span>Discover</span><span className="nav-chevron" aria-hidden="true"><Icon name="chevron" size={14} /></span></button>}>
+          {(close) => <>
+            <div className="discover-menu-intro"><span className="discover-menu-kicker">DISCOVER YOUR NEXT OBSESSION</span><strong>Play something unexpected.</strong><span>Fresh worlds, clever challenges, and games made to bring people together.</span></div>
+            <Link to="#featured-games" role="menuitem" onClick={close}><Icon name="compass" size={17} /><span><b>Featured games</b><small>Handpicked places to start</small></span><span className="discover-menu-arrow" aria-hidden="true">↗</span></Link>
+            <Link to="#how-it-works" role="menuitem" onClick={close}><Icon name="users" size={17} /><span><b>Play together</b><small>See how Dopamine works</small></span><span className="discover-menu-arrow" aria-hidden="true">↗</span></Link>
+            <Link to="#creators" role="menuitem" onClick={close}><Icon name="wand" size={17} /><span><b>Creator spotlight</b><small>Meet the people making worlds</small></span><span className="discover-menu-arrow" aria-hidden="true">↗</span></Link>
+          </>}
+        </Menu>
+        <a href="#how-it-works">How it works</a><a href="#creators">For creators</a><a href="#about">About</a>
       </nav>
       <div className="header-spacer" />
       <ThemeToggle />
       <Link to="/auth" className="marketing-signin">Log in</Link>
       <Link to="/auth?mode=up" className="btn primary marketing-join">Get early access <span aria-hidden="true">→</span></Link>
-      <span className="marketing-mobile-menu"><Menu trigger={({ toggle, open }) => <button className="icon-btn" type="button" onClick={toggle} aria-label="Open navigation menu" aria-haspopup="menu" aria-expanded={open}><Icon name="menu" /></button>}>
+      <span className="marketing-mobile-menu"><Menu trigger={({ toggle, open }) => <button className="icon-btn" type="button" onClick={toggle} aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-haspopup="menu" aria-expanded={open}><Icon name={open ? 'x' : 'menu'} /></button>}>
         {(close) => <><a href="#featured-games" role="menuitem" onClick={close}>Discover</a><a href="#how-it-works" role="menuitem" onClick={close}>How it works</a><a href="#creators" role="menuitem" onClick={close}>For creators</a><a href="#about" role="menuitem" onClick={close}>About</a><Link to="/auth" role="menuitem" onClick={close}>Log in</Link></>}
       </Menu></span>
     </header>
