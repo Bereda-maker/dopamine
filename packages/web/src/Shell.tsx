@@ -32,7 +32,13 @@ function ThemeToggle() {
 
 function MarketingHeader() {
   return <>
-    <div className="announcement-bar"><div className="announcement-content"><span className="announcement-pill"><Icon name="wand" size={14} />NOW LIVE</span><span className="announcement-copy">A new way to play together is here.</span><Link to="/explore">Explore games <span aria-hidden="true">→</span></Link></div></div>
+    <aside className="announcement-bar" aria-label="Latest announcement">
+      <div className="announcement-content">
+        <span className="announcement-pill"><Icon name="wand" size={14} />EXPLORE GAME</span>
+        <span className="announcement-copy"><b>A new way to play together</b><span>is here.</span></span>
+        <Link className="announcement-action" to="/auth?mode=up"><span>Join</span><span className="announcement-arrow" aria-hidden="true">→</span></Link>
+      </div>
+    </aside>
     <header className="header marketing-header">
       <Logo />
       <nav className="marketing-nav" aria-label="Main navigation">
