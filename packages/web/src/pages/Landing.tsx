@@ -6,9 +6,9 @@ import { LinkButton, usePageTitle } from '../ui';
 import { SiteFooter, type Tpl } from './Prompts';
 
 const FEATURED_GAME_SAMPLES = [
-  { title: 'Getaway Plan', mode: 'CO-OP', creator: 'Independent Creator', hook: 'Trace the route, share what you see, and plan a clean getaway together.', image: '/images/templates/canyon-road.webp', alt: 'A winding road through a rocky canyon', featured: true },
-  { title: 'Precision Rush', mode: 'SOLO', creator: 'Creator', hook: 'Find the line, time each turn, and stay focused through the final stretch.', image: '/images/templates/arcade.webp', alt: 'A neon-lit arcade filled with glowing game machines', featured: false },
-  { title: 'Hidden Signals', mode: 'MULTIPLAYER', creator: 'Creator', hook: 'Tune in to strange transmissions and piece the pattern together.', image: '/images/templates/neon-city.webp', alt: 'A city street lit by blue and violet signs at night', featured: false },
+  { title: 'Getaway Plan', mode: 'CO-OP', modeClass: 'coop', creator: 'Independent Creator', creatorInitial: 'I', hook: 'One escape. Can you make it to the boat?', image: '/images/featured-games/getaway-plan.webp', alt: 'A getaway car and motorcycle racing through a city at dusk' },
+  { title: 'Precision Rush', mode: 'SOLO', modeClass: 'solo', creator: 'Creator', creatorInitial: 'C', hook: 'Test your precision.', image: '/images/featured-games/precision-rush.webp', alt: 'A colorful runner racing across a bright obstacle course' },
+  { title: 'Hidden Signals', mode: 'MULTIPLAYER', modeClass: 'multiplayer', creator: 'Creator', creatorInitial: 'C', hook: 'Think together. Win together.', image: '/images/featured-games/hidden-signals.webp', alt: 'Three players approach a glowing signal in a neon city' },
 ] as const;
 
 export default function Landing() {
@@ -52,22 +52,24 @@ export default function Landing() {
           </div>
           <div className="featured-games-cards" aria-label="Illustrative featured game concepts">
             {FEATURED_GAME_SAMPLES.map((game) => (
-              <Link key={game.title} to="/explore" className={`featured-game-card${game.featured ? ' is-featured' : ''}`} aria-label={`Browse games — ${game.title} sample concept`}>
+              <Link key={game.title} to="/explore" className="featured-game-card" aria-label={`Browse ${game.title} sample concept by ${game.creator}`}>
                 <div className="featured-game-art">
                   <img src={game.image} alt={game.alt} loading="lazy" />
-                  <span className="featured-game-mode">{game.mode}</span>
-                </div>
-                <div className="featured-game-content">
-                  <span className="featured-game-creator">By {game.creator}</span>
-                  <h3>{game.title}</h3>
-                  <p>{game.hook}</p>
-                  <span className="featured-game-action">Explore <span aria-hidden="true">↗</span></span>
+                  <span className={`featured-game-mode mode-${game.modeClass}`}>{game.mode}</span>
+                  <div className="featured-game-content">
+                    <h3>{game.title}</h3>
+                    <p>{game.hook}</p>
+                    <div className="featured-game-meta">
+                      <span className="featured-game-creator"><span className="featured-game-creator-avatar" aria-hidden="true">{game.creatorInitial}</span>By {game.creator}</span>
+                      <span className="featured-game-action" aria-hidden="true">→</span>
+                    </div>
+                  </div>
                 </div>
               </Link>
             ))}
           </div>
         </div>
-        <p className="featured-games-note"><b>Illustrative previews:</b> Getaway Plan is a client concept; the other sample titles and creator labels are placeholders pending verified listings.</p>
+        <p className="featured-games-note">Illustrative previews: Getaway Plan is a client concept; the other sample titles and creator labels are placeholders pending verified listings.</p>
       </section>
 
       <section className="landing-section landing-how" id="how-it-works" aria-labelledby="how-title">
