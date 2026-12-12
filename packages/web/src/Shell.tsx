@@ -95,7 +95,7 @@ export function PlayerShell() {
   const isLanding = !me && pathname === '/';
   return <div className={`app ${isLanding ? 'app-marketing' : ''}`}>
     <a href="#main" className="skip">Skip to content</a>
-    {isLanding && <AnnouncementBar />}
+    <AnnouncementBar />
     <SiteHeader />
     <main id="main" className="shell-main" tabIndex={-1}><Outlet /></main>
     {me && <nav className="bottom-nav" aria-label="Primary">
@@ -110,6 +110,7 @@ export function PlayerShell() {
 export function AreaShell({ area, links }: { area: 'Creator studio' | 'Admin'; links: { to: string; label: string; end?: boolean }[] }) {
   return <div className="app">
     <a href="#main" className="skip">Skip to content</a>
+    <AnnouncementBar />
     <SiteHeader />
     <main id="main" className="shell-main" tabIndex={-1} style={{ paddingBottom: 64 }}>
       <nav className="admin-nav" aria-label={`${area} sections`}>{links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className="nav-link">{l.label}</NavLink>)}</nav>

@@ -9,7 +9,7 @@ import PromptsHome, { PromptCard, TemplateDialog } from '../src/pages/Prompts';
 import { AcademyGuide, AcademyHome, AcademyRedirect } from '../src/pages/Academy';
 import Contact from '../src/pages/Contact';
 import About from '../src/pages/About';
-import { PlayerShell } from '../src/Shell';
+import { AreaShell, PlayerShell } from '../src/Shell';
 import { MapPreview } from '../src/art';
 import { applyTheme } from '../src/lib/theme';
 import { Route, Routes } from 'react-router-dom';
@@ -248,6 +248,7 @@ describe('header, how it works, contact and theme', () => {
     mockFetch((url) => (url.startsWith('/api/me') ? { status: 401, body: {} } : { body: {} }));
     render(<MemoryRouter initialEntries={['/prompts']}><AuthProvider><ToastProvider><Routes><Route element={<PlayerShell />}><Route path="prompts" element={<p>page</p>} /></Route></Routes></ToastProvider></AuthProvider></MemoryRouter>);
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Latest announcement' })).toBeInTheDocument();
     expect(document.querySelector('.logo-mark')).toHaveAttribute('src', '/images/dopamine-mark.png');
     for (const label of ['Home', 'Studio', 'How it works', 'Pricing', 'Help', 'Contact', 'About']) expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Studio' })).toHaveAttribute('aria-current', 'page');
@@ -257,6 +258,11 @@ describe('header, how it works, contact and theme', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
     expect(screen.getByRole('menuitem', { name: 'How it works' })).toHaveAttribute('href', '/how-it-works');
     expect(screen.getByRole('menuitem', { name: 'About' })).toHaveAttribute('href', '/about');
+  });
+  it('shows the announcement in creator and admin workspace pages too', () => {
+    mockFetch((url) => (url.startsWith('/api/me') ? { status: 401, body: {} } : { body: {} }));
+    render(<MemoryRouter initialEntries={['/admin']}><AuthProvider><ToastProvider><Routes><Route element={<AreaShell area="Admin" links={[]} />}><Route path="admin" element={<p>admin page</p>} /></Route></Routes></ToastProvider></AuthProvider></MemoryRouter>);
+    expect(screen.getByRole('complementary', { name: 'Latest announcement' })).toBeInTheDocument();
   });
   it('combines player steps and creator guides, and renders guide content', () => {
     const { unmount } = render(<MemoryRouter><AcademyHome /></MemoryRouter>);
