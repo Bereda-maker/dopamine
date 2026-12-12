@@ -363,7 +363,7 @@ svg.pv { width: 100%; height: 100%; display: block; }
 .landing-section-head p { max-width: 58ch; color: var(--text-2); }
 .landing-text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: .9rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .landing-text-link:hover { color: var(--primary); }
-.featured-games-section { position: relative; isolation: isolate; min-height: min(100vh, 756px); align-content: center; gap: 0; padding-block: clamp(72px, 13vh, 120px); }
+.featured-games-section { position: relative; isolation: isolate; min-height: min(72vh, 560px); align-content: center; gap: 0; padding-block: clamp(40px, 6vh, 64px); }
 .featured-games-section::before { content: ''; position: absolute; z-index: -1; inset: 0 -4.5vw; pointer-events: none; background: radial-gradient(ellipse 310px 270px at 91% 8%, rgba(87, 38, 112, .28), transparent 100%), radial-gradient(ellipse 270px 260px at 11% 93%, rgba(73, 42, 125, .24), transparent 100%), #0f0d15; }
 .featured-games-layout { display: grid; grid-template-columns: minmax(220px, .78fr) minmax(0, 2.42fr); gap: clamp(36px, 6.2vw, 84px); align-items: center; }
 .featured-games-intro { display: grid; justify-items: start; align-content: center; gap: 15px; }
