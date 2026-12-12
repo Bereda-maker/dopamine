@@ -73,13 +73,31 @@ export default function Landing() {
       </section>
 
       <section className="landing-section landing-how" id="how-it-works" aria-labelledby="how-title">
-        <div className="landing-section-head">
-          <div><span className="landing-kicker">HOW IT WORKS</span><h2 id="how-title">Easy to start. Better together.</h2><p>Three small steps between “what should we play?” and your next shared win.</p></div>
-        </div>
-        <div className="landing-steps">
-          <article className="landing-step"><span className="step-index">01</span><span className="step-icon"><Icon name="compass" size={24} /></span><h3>Pick a game</h3><p>Find a published game that sounds fun, or explore prompts made to spark new worlds.</p></article>
-          <article className="landing-step"><span className="step-index">02</span><span className="step-icon"><Icon name="users" size={24} /></span><h3>Bring a friend</h3><p>Start a room and share its invite link. You and your teammate take turns and decide together.</p></article>
-          <article className="landing-step"><span className="step-index">03</span><span className="step-icon"><Icon name="arrow" size={24} /></span><h3>Make your move</h3><p>Trade what you know, choose a route, and see where your teamwork takes you.</p></article>
+        <div className="landing-how-layout">
+          <div className="landing-how-intro">
+            <span className="landing-kicker">HOW IT WORKS</span>
+            <h2 id="how-title">Three steps. Endless possibilities.</h2>
+            <p>Jump in and experience a whole new way to play, create and connect.</p>
+          </div>
+          <div className="landing-steps" aria-label="How it works in three steps">
+            <article className="landing-step">
+              <span className="step-icon" aria-hidden="true"><Icon name="compass" size={34} /></span>
+              <h3><span className="step-number">01.</span> Discover</h3>
+              <p>Find original games created by independent developers.</p>
+            </article>
+            <span className="step-connector" aria-hidden="true"><Icon name="chevron" size={28} /></span>
+            <article className="landing-step">
+              <span className="step-icon" aria-hidden="true"><Icon name="gamepad" size={34} /></span>
+              <h3><span className="step-number">02.</span> Play</h3>
+              <p>Jump into a game solo or invite your friends.</p>
+            </article>
+            <span className="step-connector" aria-hidden="true"><Icon name="chevron" size={28} /></span>
+            <article className="landing-step">
+              <span className="step-icon" aria-hidden="true"><Icon name="shareNodes" size={34} /></span>
+              <h3><span className="step-number">03.</span> Share</h3>
+              <p>Share memorable moments and bring friends into your next session.</p>
+            </article>
+          </div>
         </div>
       </section>
 

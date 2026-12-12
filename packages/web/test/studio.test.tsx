@@ -51,6 +51,26 @@ describe('featured games landing section', () => {
   });
 });
 
+describe('How It Works landing section', () => {
+  it('shows the Discover, Play, Share sequence with concise copy and directional connectors', () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false, templates: [] } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByText('HOW IT WORKS')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Three steps. Endless possibilities.' })).toBeInTheDocument();
+    expect(screen.getByText('Jump in and experience a whole new way to play, create and connect.')).toBeInTheDocument();
+    for (const [title, description] of [
+      ['01. Discover', 'Find original games created by independent developers.'],
+      ['02. Play', 'Jump into a game solo or invite your friends.'],
+      ['03. Share', 'Share memorable moments and bring friends into your next session.'],
+    ] as const) {
+      expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+      expect(screen.getByText(description)).toBeInTheDocument();
+    }
+    expect(document.querySelectorAll('.landing-step')).toHaveLength(3);
+    expect(document.querySelectorAll('.step-connector')).toHaveLength(2);
+  });
+});
+
 describe('prompt composer', () => {
   it('every guided combination produces a prompt that passes validation', () => {
     for (const setting of GUIDE.SETTINGS) for (const tone of GUIDE.TONES) for (const obstacle of GUIDE.OBSTACLES) for (const goal of GUIDE.GOALS) {
