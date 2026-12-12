@@ -6,6 +6,7 @@ import { checkPrompt, TEMPLATES } from '@dopamine/core';
 import { AuthProvider } from '../src/lib/auth';
 import { KineticHeadline, Marquee } from '../src/motion';
 import PromptsHome, { PromptCard, TemplateDialog } from '../src/pages/Prompts';
+import Landing from '../src/pages/Landing';
 import { AcademyGuide, AcademyHome, AcademyRedirect } from '../src/pages/Academy';
 import Contact from '../src/pages/Contact';
 import About from '../src/pages/About';
@@ -31,6 +32,24 @@ function Host({ s = studio(), initial = '', onSpec = vi.fn() }: { s?: any; initi
   return <PromptComposer studio={s} prompt={p} setPrompt={setP} setTemplateId={() => {}} onSpec={onSpec} />;
 }
 const mockFetch = (fn: (url: string, init?: RequestInit) => { status?: number; body: unknown }) => vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => { const r = fn(url, init); return new Response(JSON.stringify(r.body), { status: r.status ?? 200 }); }));
+
+describe('featured games landing section', () => {
+  it('shows the three illustrative cards, clear play modes, browse CTA, and placeholder note', () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false, templates: [] } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByText('FEATURED GAMES')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Your next obsession is one game away.' })).toBeInTheDocument();
+    expect(screen.getByText('Explore original experiences made by independent creators.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse all games' })).toHaveAttribute('href', '/explore');
+    for (const title of ['Getaway Plan', 'Precision Rush', 'Hidden Signals']) expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    for (const mode of ['CO-OP', 'SOLO', 'MULTIPLAYER']) expect(screen.getByText(mode)).toBeInTheDocument();
+    expect(screen.getByText(/Getaway Plan is a client concept/)).toHaveTextContent(/creator labels are placeholders pending verified listings/);
+    const cards = document.querySelectorAll('.featured-game-card');
+    expect(cards).toHaveLength(3);
+    expect([...cards].map((card) => (card as HTMLAnchorElement).getAttribute('href'))).toEqual(['/explore', '/explore', '/explore']);
+    expect(document.querySelector('.featured-games-cards')?.textContent).not.toMatch(/players|ratings|popularity|prizes/i);
+  });
+});
 
 describe('prompt composer', () => {
   it('every guided combination produces a prompt that passes validation', () => {

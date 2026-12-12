@@ -2,8 +2,14 @@ import { Link } from 'react-router-dom';
 import { Cover, MapPreview } from '../art';
 import { Icon } from '../icons';
 import { get, type GameCardData, useAsync } from '../lib/api';
-import { Async, CardSkeletons, GameCard, LinkButton, usePageTitle } from '../ui';
+import { LinkButton, usePageTitle } from '../ui';
 import { SiteFooter, type Tpl } from './Prompts';
+
+const FEATURED_GAME_SAMPLES = [
+  { title: 'Getaway Plan', mode: 'CO-OP', creator: 'Independent Creator', hook: 'Trace the route, share what you see, and plan a clean getaway together.', image: '/images/templates/canyon-road.webp', alt: 'A winding road through a rocky canyon', featured: true },
+  { title: 'Precision Rush', mode: 'SOLO', creator: 'Creator', hook: 'Find the line, time each turn, and stay focused through the final stretch.', image: '/images/templates/arcade.webp', alt: 'A neon-lit arcade filled with glowing game machines', featured: false },
+  { title: 'Hidden Signals', mode: 'MULTIPLAYER', creator: 'Creator', hook: 'Tune in to strange transmissions and piece the pattern together.', image: '/images/templates/neon-city.webp', alt: 'A city street lit by blue and violet signs at night', featured: false },
+] as const;
 
 export default function Landing() {
   usePageTitle('Play together on Dopamine');
@@ -36,20 +42,32 @@ export default function Landing() {
 
       <div className="landing-ribbon" aria-label="Dopamine gameplay"><span>Pick a world</span><i aria-hidden="true">✳</i><span>Share the clues</span><i aria-hidden="true">✳</i><span>Find the way through</span><i aria-hidden="true">✳</i><span>Play it your way</span></div>
 
-      <section className="landing-section" id="featured-games" aria-labelledby="featured-title">
-        <div className="landing-section-head">
-          <div><span className="landing-kicker">THE GAME SHELF</span><h2 id="featured-title">Find your next favorite</h2><p>Explore published games made for cooperative play.</p></div>
-          <Link to="/explore" className="landing-text-link">See all games <span aria-hidden="true">→</span></Link>
+      <section className="landing-section featured-games-section" id="featured-games" aria-labelledby="featured-title">
+        <div className="featured-games-layout">
+          <div className="featured-games-intro">
+            <span className="landing-kicker">FEATURED GAMES</span>
+            <h2 id="featured-title">Your next obsession is one game away.</h2>
+            <p>Explore original experiences made by independent creators.</p>
+            <LinkButton to="/explore" variant="primary">Browse all games <span aria-hidden="true">→</span></LinkButton>
+          </div>
+          <div className="featured-games-cards" aria-label="Illustrative featured game concepts">
+            {FEATURED_GAME_SAMPLES.map((game) => (
+              <Link key={game.title} to="/explore" className={`featured-game-card${game.featured ? ' is-featured' : ''}`} aria-label={`Browse games — ${game.title} sample concept`}>
+                <div className="featured-game-art">
+                  <img src={game.image} alt={game.alt} loading="lazy" />
+                  <span className="featured-game-mode">{game.mode}</span>
+                </div>
+                <div className="featured-game-content">
+                  <span className="featured-game-creator">By {game.creator}</span>
+                  <h3>{game.title}</h3>
+                  <p>{game.hook}</p>
+                  <span className="featured-game-action">Explore <span aria-hidden="true">↗</span></span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-        <Async state={games} skeleton={<CardSkeletons n={3} />}>
-          {(d) => d.games.length > 0 ? <div className="landing-game-grid">{d.games.map((g) => <GameCard key={g.id} g={g} />)}</div> : (
-            <div className="landing-empty card">
-              <div className="landing-empty-mark" aria-hidden="true"><span /><span /></div>
-              <div><h3>The next game could start with your idea.</h3><p className="text2">Browse the prompt library for a world to build on, or explore the game shelf again later.</p></div>
-              <LinkButton to="/prompts" variant="primary">Explore game prompts</LinkButton>
-            </div>
-          )}
-        </Async>
+        <p className="featured-games-note"><b>Illustrative previews:</b> Getaway Plan is a client concept; the other sample titles and creator labels are placeholders pending verified listings.</p>
       </section>
 
       <section className="landing-section landing-how" id="how-it-works" aria-labelledby="how-title">
