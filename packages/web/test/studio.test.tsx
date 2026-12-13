@@ -68,6 +68,8 @@ describe('How It Works landing section', () => {
     }
     expect(document.querySelectorAll('.landing-step')).toHaveLength(3);
     expect(document.querySelectorAll('.step-connector')).toHaveLength(2);
+    expect(document.querySelector('.landing-coop')).not.toBeInTheDocument();
+    expect(document.querySelector('.landing-creators')).not.toBeInTheDocument();
   });
 });
 

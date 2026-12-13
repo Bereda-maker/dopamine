@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Cover, MapPreview } from '../art';
+import { Cover } from '../art';
 import { Icon } from '../icons';
 import { get, type GameCardData, useAsync } from '../lib/api';
 import { LinkButton, usePageTitle } from '../ui';
-import { SiteFooter, type Tpl } from './Prompts';
+import { SiteFooter } from './Prompts';
 
 const FEATURED_GAME_SAMPLES = [
   { title: 'Getaway Plan', mode: 'CO-OP', modeClass: 'coop', creator: 'Independent Creator', creatorInitial: 'I', hook: 'One escape. Can you make it to the boat?', image: '/images/featured-games/getaway-plan.webp', alt: 'A getaway car and motorcycle racing through a city at dusk' },
@@ -14,8 +14,6 @@ const FEATURED_GAME_SAMPLES = [
 export default function Landing() {
   usePageTitle('Play together on Dopamine');
   const games = useAsync(() => get<{ total: number; games: GameCardData[]; hasMore: boolean }>('/games?sort=recommended&limit=3'), []);
-  const templates = useAsync(() => get<{ templates: Tpl[] }>('/prompt-templates'), []);
-  const sample = templates.data?.templates.find((t) => t.featured) ?? templates.data?.templates[0];
 
   return (
     <div className="page-wide marketing-page">
@@ -98,27 +96,6 @@ export default function Landing() {
               <p>Share memorable moments and bring friends into your next session.</p>
             </article>
           </div>
-        </div>
-      </section>
-
-      <section className="landing-coop" id="about" aria-labelledby="coop-title">
-        <div className="coop-copy">
-          <span className="landing-kicker">TWO ROLES. ONE PLAN.</span>
-          <h2 id="coop-title">The best move is a conversation.</h2>
-          <p>In Dopamine’s cooperative getaway game, the Navigator sees the whole map and barrier schedule. The Driver sees the roads at the car’s current intersection. Share information, call directions, and work out the route before the turns run out.</p>
-          <Link to="/explore" className="landing-text-link">Find a game to play <span aria-hidden="true">→</span></Link>
-          <div className="coop-roles"><div><span className="role-dot navigator" /><b>Navigator</b><small>Reads the map and calls the route</small></div><div><span className="role-dot driver" /><b>Driver</b><small>Chooses the next road</small></div></div>
-        </div>
-        <div className="coop-visual">
-          {sample ? <div className="coop-map"><MapPreview tpl={sample} playing={false} /><span className="map-label">EXAMPLE MAP LAYOUT</span></div> : <div className="coop-map-placeholder" aria-hidden="true"><span /><span /><span /><span /><i /></div>}
-          <p className="tiny muted">A sample map layout. Each game round creates its own map.</p>
-        </div>
-      </section>
-
-      <section className="landing-section landing-creators" id="creators" aria-labelledby="creator-title">
-        <div className="creator-panel">
-          <div className="creator-copy"><span className="landing-kicker">MADE TO BE MADE</span><h2 id="creator-title">Have a game idea? Build on it.</h2><p>Creators can shape a prompt into a game, playtest a draft, and submit it for review before it joins the published game shelf.</p><LinkButton to="/auth?next=%2Fcreator%2Fapply" variant="primary">Become a creator <span aria-hidden="true">→</span></LinkButton></div>
-          <div className="creator-flow" aria-label="Creator publishing flow"><div><span>01</span><b>Shape the idea</b><small>Start with a prompt or game draft</small></div><i aria-hidden="true">→</i><div><span>02</span><b>Playtest</b><small>Try the experience before review</small></div><i aria-hidden="true">→</i><div><span>03</span><b>Submit</b><small>Send it for review</small></div></div>
         </div>
       </section>
 
