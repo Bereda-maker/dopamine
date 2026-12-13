@@ -449,6 +449,61 @@ svg.pv { width: 100%; height: 100%; display: block; }
 .landing-social-features li { display: flex; align-items: flex-start; gap: 11px; color: var(--text); font-size: .92rem; line-height: 1.45; }
 .landing-social-features li svg { flex: none; margin-top: 1px; color: #b3a3ff; }
 .landing-social-actions { margin-top: 3px; }
+.landing-trust-band { border-top: 1px solid var(--border); padding-block: clamp(60px, 7.5vw, 92px); }
+.trust-band-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .98fr) minmax(0, .96fr); gap: clamp(18px, 2vw, 28px); align-items: stretch; }
+.trust-band-column { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: 14px; }
+.trust-overline { color: var(--text-2); font-size: .61rem; font-weight: 800; letter-spacing: .14em; line-height: 1.3; }
+.trust-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: .68rem; letter-spacing: .13em; }
+.trust-kicker::before { content: ''; width: 14px; height: 2px; background: currentColor; }
+.trust-band-column h2 { max-width: 17ch; font-size: clamp(1.9rem, 2.8vw, 2.55rem); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
+.trust-column-lead { max-width: 42ch; color: var(--text-2); font-size: .9rem; line-height: 1.55; }
+.trust-profile-card { display: grid; min-width: 0; gap: 12px; padding: 15px; border: 1px solid rgba(163, 140, 226, .25); border-radius: 17px; background: linear-gradient(145deg, rgba(117, 92, 186, .12), rgba(255, 255, 255, .025)); }
+.trust-profile-caption, .trust-studio-eyebrow { color: #bdb1ee; font-size: .59rem; font-weight: 850; letter-spacing: .12em; }
+.trust-creator-identity { display: flex; min-width: 0; align-items: center; gap: 11px; }
+.trust-creator-name { display: grid; min-width: 0; gap: 4px; }
+.trust-creator-name strong { overflow: hidden; color: var(--text); font-size: .9rem; text-overflow: ellipsis; white-space: nowrap; }
+.trust-creator-name span { overflow: hidden; color: var(--text-2); font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.trust-creator-bio { display: -webkit-box; overflow: hidden; color: var(--text-2); font-size: .77rem; line-height: 1.48; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.trust-published-game { display: grid; min-width: 0; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(10, 8, 16, .35); color: var(--text); text-decoration: none; }
+.trust-game-cover { display: block; width: 54px; height: 46px; overflow: hidden; border-radius: 8px; }
+.trust-game-cover-art { display: block; width: 100%; height: 100%; }
+.trust-published-game-copy { display: grid; min-width: 0; gap: 4px; }
+.trust-published-game-copy strong { overflow: hidden; font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; }
+.trust-published-game-copy small { color: var(--text-2); font-size: .65rem; }
+.trust-published-game-arrow { color: #c0a9ff; font-size: 1rem; }
+.trust-profile-follow { display: inline-flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border: 1px solid rgba(177, 154, 238, .22); border-radius: 10px; color: #d5caff; font-size: .73rem; font-weight: 750; text-decoration: none; }
+.trust-profile-follow:hover, .trust-explore-link:hover, .trust-responsible-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.trust-creator-concept { display: grid; min-height: 184px; justify-items: center; align-content: center; gap: 9px; padding: 15px; border: 1px dashed rgba(168, 146, 225, .38); border-radius: 14px; background: rgba(12, 10, 20, .24); text-align: center; }
+.trust-concept-label { color: #c7b6ff; font-size: .57rem; font-weight: 850; letter-spacing: .11em; }
+.trust-concept-avatar { display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgba(255, 255, 255, .16); border-radius: 50%; background: rgba(143, 116, 222, .16); color: #cbbcff; }
+.trust-creator-concept strong { color: var(--text); font-size: .84rem; }
+.trust-creator-concept p { max-width: 35ch; color: var(--text-2); font-size: .74rem; line-height: 1.45; }
+.trust-profile-loading { min-height: 166px; border: 1px solid rgba(163, 140, 226, .18); border-radius: 14px; background: linear-gradient(110deg, rgba(255, 255, 255, .025), rgba(173, 146, 255, .09), rgba(255, 255, 255, .025)); }
+.trust-studio-panel { display: grid; gap: 11px; padding-top: 14px; border-top: 1px solid var(--border); }
+.trust-studio-steps { display: grid; gap: 10px; }
+.trust-studio-step { display: grid; min-width: 0; grid-template-columns: 29px minmax(0, 1fr); align-items: start; gap: 9px; }
+.trust-studio-icon { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid rgba(171, 147, 238, .2); border-radius: 9px; background: rgba(143, 116, 222, .1); color: #c3b2ff; }
+.trust-studio-step > span:last-child { display: grid; min-width: 0; gap: 3px; }
+.trust-studio-step strong { color: var(--text); font-size: .76rem; }
+.trust-studio-step small { color: var(--text-2); font-size: .74rem; line-height: 1.4; }
+.trust-simulation-note { padding-left: 9px; border-left: 2px solid rgba(199, 170, 110, .65); color: var(--text-2); font-size: .72rem; line-height: 1.4; }
+.trust-creator-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 1px; }
+.trust-explore-link { display: inline-flex; min-height: 42px; align-items: center; gap: 6px; color: #d2c6ff; font-size: .79rem; font-weight: 800; text-decoration: none; }
+.trust-pillar-list { display: grid; gap: 10px; }
+.trust-pillar-card { display: grid; min-width: 0; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 11px; padding: 13px; border: 1px solid rgba(255, 255, 255, .075); border-radius: 14px; background: linear-gradient(135deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012)); }
+.trust-pillar-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(177, 154, 238, .16); border-radius: 12px; background: rgba(143, 116, 222, .1); color: #c2b1ff; }
+.trust-pillar-card > span:last-child { display: grid; min-width: 0; gap: 5px; }
+.trust-pillar-card h3 { color: var(--text); font-size: .82rem; line-height: 1.2; }
+.trust-pillar-card p { color: var(--text-2); font-size: .74rem; line-height: 1.42; }
+.trust-rewards-card { display: grid; min-height: 340px; justify-items: center; align-content: center; gap: 15px; padding: 25px 20px; border: 1px solid rgba(166, 143, 226, .38); border-radius: 19px; background: radial-gradient(ellipse at 50% 3%, rgba(150, 112, 233, .18), transparent 49%), linear-gradient(155deg, rgba(28, 23, 42, .94), rgba(17, 14, 25, .98)); box-shadow: 0 16px 44px rgba(0, 0, 0, .18); text-align: center; }
+.trust-trophy-icon { display: grid; width: 76px; height: 76px; place-items: center; border: 1px solid rgba(243, 198, 103, .26); border-radius: 50%; background: radial-gradient(circle, rgba(245, 193, 86, .2), rgba(157, 111, 45, .08) 70%); color: #f1c56d; }
+.trust-rewards-card h3 { color: var(--text); font-size: 1.13rem; letter-spacing: -.015em; }
+.trust-rewards-card > p { max-width: 31ch; color: var(--text-2); font-size: .82rem; line-height: 1.55; }
+.trust-status-chip { display: inline-flex; max-width: 100%; align-items: center; justify-content: center; padding: 8px 10px; border: 1px solid rgba(236, 199, 117, .2); border-radius: 999px; background: rgba(236, 199, 117, .07); color: #e7cc8e; font-size: .65rem; font-weight: 850; letter-spacing: .035em; text-align: center; }
+.trust-learn-more { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 9px 15px; border: 1px solid rgba(190, 171, 247, .2); border-radius: 11px; background: linear-gradient(105deg, #7259c6, #a35b9d); box-shadow: 0 7px 19px rgba(111, 76, 194, .21); color: #fff; font-size: .79rem; font-weight: 850; text-decoration: none; }
+.trust-learn-more:hover { filter: brightness(1.08); }
+.trust-responsible-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px; color: var(--text-2); font-size: .65rem; }
+.trust-responsible-links a { color: #c9bcf8; font-weight: 750; text-decoration: none; }
 .landing-faq { border-top: 1px solid var(--border); }
 .faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .faq-list details { align-self: start; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
@@ -481,6 +536,9 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .landing-social-layout { grid-template-columns: 1fr; gap: 36px; }
   .landing-social-copy { max-width: 720px; }
   .social-room-preview { width: min(100%, 760px); }
+  .landing-trust-band { padding-block: 74px; }
+  .trust-band-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trust-creator-column { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .landing-hero { grid-template-columns: 1fr; min-height: 0; padding-block: 46px 56px; }
@@ -501,6 +559,11 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .landing-social-layout { gap: 28px; }
   .landing-social-copy h2 { max-width: 16ch; font-size: clamp(2rem, 7vw, 2.7rem); }
   .landing-section-head { align-items: start; }
+  .landing-trust-band { padding-block: 66px; }
+  .trust-band-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .trust-creator-column { grid-column: auto; }
+  .trust-band-column h2 { font-size: clamp(2rem, 7vw, 2.55rem); }
+  .trust-rewards-card { min-height: 0; padding: 27px 20px; }
 }
 @media (max-width: 600px) {
   .announcement-bar { justify-content: space-between; gap: 8px; font-size: .69rem; }
@@ -531,6 +594,11 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .social-game-overlay h3 { font-size: .94rem; }
   .social-start-game { min-height: 35px; padding: 7px 10px; font-size: .72rem; }
   .landing-social-features { gap: 10px; }
+  .trust-creator-actions { align-items: stretch; flex-direction: column; gap: 8px; }
+  .trust-creator-actions .btn, .trust-explore-link { width: 100%; justify-content: center; }
+  .trust-profile-card { padding: 13px; }
+  .trust-pillar-card { grid-template-columns: 38px minmax(0, 1fr); padding: 11px; }
+  .trust-pillar-icon { width: 38px; height: 38px; }
   .featured-games-section { padding-block: 58px; }
   .featured-game-card { aspect-ratio: 1.32 / 1; }
   .faq-list { grid-template-columns: 1fr; }

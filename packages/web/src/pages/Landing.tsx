@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Cover } from '../art';
 import { Icon } from '../icons';
 import { get, type GameCardData, useAsync } from '../lib/api';
-import { LinkButton, usePageTitle } from '../ui';
+import { Avatar, LinkButton, usePageTitle } from '../ui';
 import { SiteFooter } from './Prompts';
 
 const FEATURED_GAME_SAMPLES = [
@@ -11,9 +11,28 @@ const FEATURED_GAME_SAMPLES = [
   { title: 'Hidden Signals', mode: 'MULTIPLAYER', modeClass: 'multiplayer', creator: 'Creator', creatorInitial: 'C', hook: 'Think together. Win together.', image: '/images/featured-games/hidden-signals.webp', alt: 'Three players approach a glowing signal in a neon city' },
 ] as const;
 
+type CreatorShowcaseResponse = {
+  creator: { handle: string; displayName: string; avatarColor: string; bio: string | null };
+  games: GameCardData[];
+};
+
+const TRUST_PILLARS = [
+  { icon: 'gamepad', title: 'Original experiences', text: 'Two-player co-op built around fresh ideas and shared decisions.' },
+  { icon: 'users', title: 'Social by design', text: 'Room invites, lobby presence, and chat make it easy to play together.' },
+  { icon: 'heart', title: 'Creator-powered', text: 'Discover published games and follow the creators behind them.' },
+  { icon: 'shield', title: 'Clear play', text: 'Every round is free. Results are simulated. No prizes are awarded.' },
+] as const;
+
 export default function Landing() {
   usePageTitle('Play together on Dopamine');
   const games = useAsync(() => get<{ total: number; games: GameCardData[]; hasMore: boolean }>('/games?sort=recommended&limit=3'), []);
+  const creatorHandle = games.data?.games[0]?.creator.handle ?? '';
+  const creatorProfile = useAsync<CreatorShowcaseResponse | null>(
+    () => creatorHandle ? get<CreatorShowcaseResponse>(`/creators/${creatorHandle}`) : Promise.resolve(null),
+    [creatorHandle],
+  );
+  const creator = creatorProfile.data?.creator ?? null;
+  const creatorGame = creatorProfile.data?.games[0] ?? null;
 
   return (
     <div className="page-wide marketing-page">
@@ -146,6 +165,85 @@ export default function Landing() {
               <li><Icon name="check" size={18} /> Follow your favorite creators</li>
             </ul>
             <div className="landing-social-actions"><LinkButton to="/explore" variant="primary" size="lg">Explore games <span aria-hidden="true">→</span></LinkButton></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-section landing-trust-band" id="creator-ecosystem" aria-labelledby="trust-creators-title">
+        <div className="trust-band-grid">
+          <div className="trust-band-column trust-creator-column">
+            <span className="trust-overline">CREATOR STUDIO &amp; SHOWCASE</span>
+            <span className="landing-kicker trust-kicker">CREATOR COMMUNITY</span>
+            <h2 id="trust-creators-title">Made for players.<br />Built by creators.</h2>
+            <p className="trust-column-lead">Discover original games from independent creators, then follow the people behind them. Build a two-player co-op game with the tools available today.</p>
+
+            <div className="trust-profile-card">
+              {creatorProfile.loading ? <div className="trust-profile-loading" role="status" aria-label="Loading public creator profile" /> : creator ? (
+                <>
+                  <span className="trust-profile-caption">FROM THE PUBLISHED CATALOG</span>
+                  <div className="trust-creator-identity">
+                    <Avatar name={creator.displayName} color={creator.avatarColor} size={50} />
+                    <div className="trust-creator-name"><strong>{creator.displayName}</strong><span>@{creator.handle}</span></div>
+                  </div>
+                  {creator.bio && <p className="trust-creator-bio">{creator.bio}</p>}
+                  {creatorGame && <Link to={`/g/${creatorGame.slug}`} className="trust-published-game">
+                    <span className="trust-game-cover"><Cover slug={creatorGame.slug} hue={creatorGame.accentHue} title={creatorGame.title} className="trust-game-cover-art" /></span>
+                    <span className="trust-published-game-copy"><strong>{creatorGame.title}</strong><small>Published game</small></span>
+                    <span className="trust-published-game-arrow" aria-hidden="true">→</span>
+                  </Link>}
+                  <Link to={`/c/${creator.handle}`} className="trust-profile-follow">View profile &amp; follow <span aria-hidden="true">→</span></Link>
+                </>
+              ) : (
+                <div className="trust-creator-concept">
+                  <span className="trust-concept-label">PROFILE PREVIEW · CONCEPT</span>
+                  <span className="trust-concept-avatar" aria-hidden="true"><Icon name="user" size={25} /></span>
+                  <strong>Creator profile</strong>
+                  <p>Public creator names, bios, published games, and follow actions appear here when available.</p>
+                </div>
+              )}
+            </div>
+
+            <div className="trust-studio-panel">
+              <span className="trust-studio-eyebrow">CREATOR STUDIO · CURRENT FLOW</span>
+              <div className="trust-studio-steps">
+                <div className="trust-studio-step"><span className="trust-studio-icon"><Icon name="wand" size={17} /></span><span><strong>Build</strong><small>Shape a two-player game’s story, roles, rules, and map.</small></span></div>
+                <div className="trust-studio-step"><span className="trust-studio-icon"><Icon name="check" size={17} /></span><span><strong>Publish</strong><small>Playtest, submit for review, then publish if approved.</small></span></div>
+                <div className="trust-studio-step"><span className="trust-studio-icon"><Icon name="users" size={17} /></span><span><strong>Grow</strong><small>Track player activity, returning visits, and invites.</small></span></div>
+              </div>
+              <p className="trust-simulation-note">Creator-fund statements are simulations; no money moves.</p>
+            </div>
+
+            <div className="trust-creator-actions">
+              <Link to="/explore" className="trust-explore-link" aria-label="Explore published games and creator profiles">Explore creators <span aria-hidden="true">→</span></Link>
+              <LinkButton to="/auth?next=%2Fcreator%2Fapply" variant="primary">Become a creator <span aria-hidden="true">→</span></LinkButton>
+            </div>
+          </div>
+
+          <div className="trust-band-column trust-pillars-column">
+            <span className="trust-overline">WHY DOPAMINE</span>
+            <span className="landing-kicker trust-kicker">FOUR PILLARS</span>
+            <h2>A new way to play.</h2>
+            <p className="trust-column-lead">Original games, shared sessions, and clear expectations—without the hype.</p>
+            <div className="trust-pillar-list">
+              {TRUST_PILLARS.map((pillar) => <article className="trust-pillar-card" key={pillar.title}>
+                <span className="trust-pillar-icon" aria-hidden="true"><Icon name={pillar.icon} size={21} /></span>
+                <span><h3>{pillar.title}</h3><p>{pillar.text}</p></span>
+              </article>)}
+            </div>
+          </div>
+
+          <div className="trust-band-column trust-rewards-column">
+            <span className="trust-overline">REWARDS &amp; TRANSPARENCY</span>
+            <span className="landing-kicker trust-kicker">PRIZE STATUS</span>
+            <h2>Play with clarity.</h2>
+            <div className="trust-rewards-card">
+              <span className="trust-trophy-icon" aria-hidden="true"><Icon name="trophy" size={39} /></span>
+              <h3>Know what’s at stake.</h3>
+              <p>Every round is free. Results are simulated. No real prizes are awarded.</p>
+              <span className="trust-status-chip">FREE TO PLAY · SIMULATED RESULTS</span>
+              <Link to="/help#eligibility" className="trust-learn-more">Learn more <span aria-hidden="true">→</span></Link>
+              <div className="trust-responsible-links"><span>18+ · adults only</span><Link to="/help#safety">Responsible play</Link></div>
+            </div>
           </div>
         </div>
       </section>

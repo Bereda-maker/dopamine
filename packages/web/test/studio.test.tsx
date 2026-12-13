@@ -100,6 +100,52 @@ describe('Multiplayer + Social landing section', () => {
   });
 });
 
+describe('creator ecosystem and rewards trust band', () => {
+  it('follows the social section, explains current capabilities, and uses an honest profile fallback', async () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const social = document.querySelector('#play-together');
+    const trust = document.querySelector('#creator-ecosystem');
+    const faq = document.querySelector('#faq');
+    expect(social).toBeTruthy(); expect(trust).toBeTruthy(); expect(faq).toBeTruthy();
+    expect(social!.compareDocumentPosition(trust!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(trust!.compareDocumentPosition(faq!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Made for players. Built by creators.' })).toBeInTheDocument();
+    expect(await screen.findByText('PROFILE PREVIEW · CONCEPT')).toBeInTheDocument();
+    expect(screen.getByText('CREATOR STUDIO · CURRENT FLOW')).toBeInTheDocument();
+    expect(screen.getByText(/Playtest, submit for review, then publish if approved/)).toBeInTheDocument();
+    expect(screen.getByText(/Creator-fund statements are simulations; no money moves/)).toBeInTheDocument();
+    for (const pillar of ['Original experiences', 'Social by design', 'Creator-powered', 'Clear play']) {
+      expect(screen.getByRole('heading', { level: 3, name: pillar })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('heading', { level: 3, name: 'Know what’s at stake.' })).toBeInTheDocument();
+    expect(trust).toHaveTextContent('Every round is free. Results are simulated. No real prizes are awarded.');
+    expect(screen.getByRole('link', { name: 'Learn more' })).toHaveAttribute('href', '/help#eligibility');
+    expect(screen.getByRole('link', { name: 'Responsible play' })).toHaveAttribute('href', '/help#safety');
+    expect(trust?.textContent).not.toMatch(/cash[- ]?out|guaranteed win|eligible earnings|real prize experiences/i);
+  });
+
+  it('renders creator identity, bio, published game, and working profile/follow link from public catalog data', async () => {
+    const game = {
+      id: 'game-1', slug: 'catalog-game', title: 'Published Co-op Game', tagline: 'A small teamwork test.', category: 'COOP',
+      creator: { id: 'creator-1', handle: 'catalog-maker', displayName: 'Catalog Creator', avatarColor: '#9c8cff' },
+      minPlayers: 2, maxPlayers: 2, minutes: 8, accentHue: 278, publishedAt: '2026-12-01T00:00:00.000Z',
+      stats: { players: 0, completed: 0, returning: 0 },
+    };
+    mockFetch((url) => url.startsWith('/api/games?')
+      ? { body: { total: 1, games: [game], hasMore: false } }
+      : url === '/api/creators/catalog-maker'
+        ? { body: { creator: { id: 'creator-1', handle: 'catalog-maker', displayName: 'Catalog Creator', avatarColor: '#9c8cff', bio: 'A short bio from the public creator profile.' }, games: [game], following: false } }
+        : { body: {} });
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(await screen.findByText('A short bio from the public creator profile.')).toBeInTheDocument();
+    expect(screen.getByText('@catalog-maker')).toBeInTheDocument();
+    expect(screen.getByText('Catalog Creator')).toBeInTheDocument();
+    expect(document.querySelector('.trust-published-game')).toHaveAttribute('href', '/g/catalog-game');
+    expect(screen.getByRole('link', { name: 'View profile & follow' })).toHaveAttribute('href', '/c/catalog-maker');
+  });
+});
+
 describe('prompt composer', () => {
   it('every guided combination produces a prompt that passes validation', () => {
     for (const setting of GUIDE.SETTINGS) for (const tone of GUIDE.TONES) for (const obstacle of GUIDE.OBSTACLES) for (const goal of GUIDE.GOALS) {
