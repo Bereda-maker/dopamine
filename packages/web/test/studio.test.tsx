@@ -73,6 +73,33 @@ describe('How It Works landing section', () => {
   });
 });
 
+describe('Multiplayer + Social landing section', () => {
+  it('follows How It Works, shows supported social features, and labels the lobby as a concept', () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const how = document.querySelector('#how-it-works');
+    const social = document.querySelector('#play-together');
+    const faq = document.querySelector('#faq');
+    expect(how).toBeTruthy(); expect(social).toBeTruthy(); expect(faq).toBeTruthy();
+    expect(how!.compareDocumentPosition(social!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(social!.compareDocumentPosition(faq!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('PLAY TOGETHER')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Your friends are the best part of the game.' })).toBeInTheDocument();
+    for (const feature of [
+      'Share a room invite link',
+      'Invite friends by username',
+      'See who’s connected and ready in the lobby',
+      'Chat together in the lobby',
+      'Follow your favorite creators',
+    ]) expect(screen.getByText(feature)).toBeInTheDocument();
+    expect(screen.getByText(/Concept preview only/)).toHaveTextContent(/not a live room/);
+    expect(document.querySelector('.social-room-art img')).toHaveAttribute('src', '/images/social-gaming-friends.jpg');
+    expect(document.querySelector('.social-quote')).toHaveTextContent('Let’s play together!');
+    expect(document.querySelector('.social-start-game')).toHaveTextContent('Start Game');
+    expect(document.querySelector('#play-together')?.textContent).not.toMatch(/shareable clips/i);
+  });
+});
+
 describe('prompt composer', () => {
   it('every guided combination produces a prompt that passes validation', () => {
     for (const setting of GUIDE.SETTINGS) for (const tone of GUIDE.TONES) for (const obstacle of GUIDE.OBSTACLES) for (const goal of GUIDE.GOALS) {

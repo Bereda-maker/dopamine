@@ -99,6 +99,57 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="landing-section landing-social" id="play-together" aria-labelledby="social-title">
+        <div className="landing-social-layout">
+          <figure className="social-room-preview" aria-describedby="social-room-note">
+            <div className="social-lobby-frame" aria-hidden="true">
+              <aside className="social-friends-panel">
+                <div className="social-friends-heading">FRIENDS</div>
+                <div className="social-friend-row">
+                  <span className="social-avatar social-avatar-a">AL</span>
+                  <span className="social-friend-meta"><b>Alex</b><small><i className="social-presence-dot" /> In lobby</small></span>
+                </div>
+                <div className="social-friend-row">
+                  <span className="social-avatar social-avatar-b">MJ</span>
+                  <span className="social-friend-meta"><b>Maya</b><small><i className="social-presence-dot" /> Online</small></span>
+                </div>
+                <div className="social-friend-row">
+                  <span className="social-avatar social-avatar-c">JD</span>
+                  <span className="social-friend-meta"><b>Jordan</b><small><i className="social-presence-dot social-presence-away" /> Away</small></span>
+                </div>
+                <div className="social-quote">“Let’s play together!”</div>
+              </aside>
+              <div className="social-room-art">
+                {/* Concept artwork: StockCake CC0, https://stockcake.com/i/gaming-friends-united_792276_682399 */}
+                <img src="/images/social-gaming-friends.jpg" alt="" />
+                <span className="social-preview-label">CONCEPT PREVIEW</span>
+                <span className="social-online-pill"><i className="social-presence-dot" /> Online · 2 players</span>
+                <div className="social-game-overlay">
+                  <span className="social-room-label">ROOM LOBBY</span>
+                  <h3>Ready when you are.</h3>
+                  <span className="social-start-game"><Icon name="play" size={15} /> Start Game</span>
+                </div>
+              </div>
+            </div>
+            <figcaption id="social-room-note">Concept preview only · sample names and UI, not a live room</figcaption>
+          </figure>
+
+          <div className="landing-social-copy">
+            <span className="landing-kicker social-kicker">PLAY TOGETHER</span>
+            <h2 id="social-title">Your friends are the best part of the game.</h2>
+            <p>Start a room, invite a friend with a link or username, and meet in the lobby to see who’s ready. The best sessions begin with a shared plan—and a little friendly chat.</p>
+            <ul className="landing-social-features" aria-label="Social features">
+              <li><Icon name="check" size={18} /> Share a room invite link</li>
+              <li><Icon name="check" size={18} /> Invite friends by username</li>
+              <li><Icon name="check" size={18} /> See who’s connected and ready in the lobby</li>
+              <li><Icon name="check" size={18} /> Chat together in the lobby</li>
+              <li><Icon name="check" size={18} /> Follow your favorite creators</li>
+            </ul>
+            <div className="landing-social-actions"><LinkButton to="/explore" variant="primary" size="lg">Explore games <span aria-hidden="true">→</span></LinkButton></div>
+          </div>
+        </div>
+      </section>
+
       <section className="landing-section landing-faq" id="faq" aria-labelledby="faq-title">
         <div className="landing-section-head"><div><span className="landing-kicker">GOOD TO KNOW</span><h2 id="faq-title">A few quick answers</h2></div><Link to="/help" className="landing-text-link">More help <span aria-hidden="true">→</span></Link></div>
         <div className="faq-list">
