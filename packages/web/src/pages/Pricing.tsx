@@ -81,3 +81,19 @@ export default function Plans() {
     </div>
   );
 }
+
+/** Public pricing page used by the marketing navigation. It is intentionally separate from the creator dashboard plans route. */
+export function PublicPricing() {
+  usePageTitle('Pricing');
+  return (
+    <div className="pricing-page public-pricing">
+      <section className="pricing-hero">
+        <div className="pricing-hero-copy"><span className="eyebrow"><Icon name="wand" size={15} /> Pricing for creators</span><h1>More room to make your <em>next move.</em></h1><p className="lead">Dopamine is free to play. Creator plans only unlock more space, more experiments, and more ways to make a game your friends will remember.</p><div className="pricing-hero-actions"><a className="cta-lg" href="#compare">See the plans <span aria-hidden>↓</span></a><span className="pricing-note"><Icon name="check" size={16} /> No player paywalls</span></div></div>
+        <div className="pricing-orbit" aria-label="Creator plan highlights"><div className="orbit-ring orbit-ring-a" /><div className="orbit-ring orbit-ring-b" /><div className="orbit-core"><Icon name="wand" size={30} /><b>Make it<br />a moment</b></div><span className="orbit-chip orbit-chip-a"><b>5</b><small>free generations</small></span><span className="orbit-chip orbit-chip-b"><b>100</b><small>with Premium</small></span><span className="orbit-chip orbit-chip-c"><b>Free</b><small>for every player</small></span></div>
+      </section>
+      <div className="pricing-principles" aria-label="Pricing principles"><div><Icon name="gamepad" size={20} /><span><b>Players always play free</b><small>Invite anyone into your games.</small></span></div><div><Icon name="wand" size={20} /><span><b>Start with a real Free plan</b><small>Make and publish without a trial clock.</small></span></div><div><Icon name="trophy" size={20} /><span><b>Same chance to be discovered</b><small>Premium never buys reach.</small></span></div></div>
+      <section id="compare" className="pricing-compare stack-lg"><div className="pricing-section-head"><div><span className="landing-kicker">CREATOR PLANS</span><h2>Choose how much room you need.</h2></div><p className="text2">Start free. Upgrade when the idea gets bigger.</p></div><PricingPlans billing={{ mode: 'disabled', priceCents: null }} plan={null} role="guest" /></section>
+      <section className="pricing-faq card"><div><span className="landing-kicker">THE SHORT VERSION</span><h2>Make more. Never pay to play.</h2></div><div className="pricing-faq-list"><p><b>What do plans change?</b><span>Creator plans change generations, active games, map size, difficulty, and template access.</span></p><p><b>What stays the same?</b><span>Players, discovery, review order, rankings, and the creator fund stay fair for everyone.</span></p></div></section>
+    </div>
+  );
+}

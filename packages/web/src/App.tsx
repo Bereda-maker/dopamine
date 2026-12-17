@@ -19,6 +19,7 @@ import About from './pages/About';
 
 const PromptStudio = lazy(() => import('./pages/PromptStudio'));
 const Plans = lazy(() => import('./pages/Pricing'));
+const PublicPricing = lazy(() => import('./pages/Pricing').then((m) => ({ default: m.PublicPricing })));
 const Studio = lazy(() => import('./pages/Studio'));
 const Builder = lazy(() => import('./pages/Builder'));
 const Admin = lazy(() => import('./pages/Admin'));
@@ -39,6 +40,7 @@ export default function App() {
         <Route element={<PlayerShell />}>
           <Route index element={<HomeOrLanding />} />
           <Route path="prompts" element={<PromptsHome />} />
+          <Route path="pricing" element={<PublicPricing />} />
           <Route path="create" element={<Navigate to="/prompts" replace />} />
           <Route path="how-it-works" element={<AcademyHome />} />
           <Route path="how-it-works/:slug" element={<AcademyGuide />} />

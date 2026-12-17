@@ -39,7 +39,6 @@ function AnnouncementBar() {
 
 function SiteHeader() {
   const { me, logout } = useAuth();
-  const { pathname, hash } = useLocation();
   const unread = me?.unreadNotifications ?? 0;
   const studio = me?.roles.includes('creator') ? '/creator/studio' : '/prompts';
   const links = [
@@ -55,9 +54,9 @@ function SiteHeader() {
     <Logo />
     <nav className="marketing-nav" aria-label="Main navigation">
       <NavLink to="/" end>Home</NavLink>
-      <NavLink to={studio}>Studio</NavLink>
+      <NavLink to={studio} end>Studio</NavLink>
       <NavLink to="/how-it-works">How it works</NavLink>
-      <Link to="/prompts#pricing" aria-current={pathname === '/prompts' && hash === '#pricing' ? 'page' : undefined}>Pricing</Link>
+      <NavLink to="/pricing">Pricing</NavLink>
       <NavLink to="/help">Help</NavLink>
       <NavLink to="/contact">Contact</NavLink>
       <NavLink to="/about">About</NavLink>
