@@ -74,7 +74,7 @@ export function catalogRoutes(db: Db) {
     const featured = all.find((g) => g.slug === cfg) ?? byScore[0] ?? null;
     const popular = [...all].sort((a, b) => b.stats.players - a.stats.players || b.score - a.score).slice(0, 8);
     const newReleases = [...all].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()).slice(0, 8);
-    let continuePlaying: unknown[] = []; let friendsPlaying: unknown[] = []; let recommended: GameCard[] = byScore.slice(0, 8);
+    let continuePlaying: unknown[] = []; let friendsPlaying: unknown[] = []; let recommended: GameCard[] = byScore.slice(0, 8); let recommendedFriends: unknown[] = []; let creatorsToFollow: unknown[] = [];
     if (user) {
       const played = await db.query<{ game_id: string; last: Date }>(
         `SELECT s.game_id, max(s.started_at) AS last FROM game_sessions s JOIN game_players gp ON gp.session_id = s.id
@@ -92,6 +92,23 @@ export function catalogRoutes(db: Db) {
       friendsPlaying = fr.rows.filter((r) => byId.has(r.game_id) && r.members < byId.get(r.game_id)!.maxPlayers).map((r) => ({
         friend: { username: r.username, displayName: r.display_name, avatarColor: r.avatar_color, avatarUrl: r.avatar_url }, game: toCard(byId.get(r.game_id)!), roomCode: r.code,
       }));
+      const people = await db.query(
+        `SELECT u.id, u.username, p.display_name, p.avatar_color, p.avatar_url,
+           (SELECT count(*)::int FROM game_players gp JOIN game_sessions s ON s.id=gp.session_id WHERE gp.user_id=u.id AND NOT s.is_test) AS rounds
+         FROM users u JOIN user_profiles p ON p.user_id=u.id
+         WHERE u.id <> $1 AND u.status <> 'DELETED' AND p.profile_visibility <> 'PRIVATE'
+           AND NOT EXISTS (SELECT 1 FROM friendships f WHERE (f.user_a=$1 AND f.user_b=u.id) OR (f.user_b=$1 AND f.user_a=u.id))
+           AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker_id=$1 AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=$1))
+         ORDER BY rounds DESC, u.created_at DESC LIMIT 6`, [user.id]);
+      recommendedFriends = people.rows.map((r) => ({ id: r.id, username: r.username, displayName: r.display_name, avatarColor: r.avatar_color, avatarUrl: r.avatar_url, rounds: r.rounds }));
+      const creators = await db.query(
+        `SELECT c.id, c.handle, c.display_name, c.avatar_color, up.avatar_url,
+           (SELECT count(*)::int FROM follows f2 WHERE f2.creator_id=c.id) AS followers,
+           (SELECT g.title FROM games g WHERE g.creator_id=c.id AND g.status='PUBLISHED' ORDER BY g.published_at DESC NULLS LAST LIMIT 1) AS latest
+         FROM creators c JOIN user_profiles up ON up.user_id=c.user_id
+         WHERE c.status='ACTIVE' AND c.user_id <> $1 AND NOT EXISTS (SELECT 1 FROM follows f WHERE f.user_id=$1 AND f.creator_id=c.id)
+         ORDER BY followers DESC, c.created_at DESC LIMIT 6`, [user.id]);
+      creatorsToFollow = creators.rows.map((r) => ({ id: r.id, handle: r.handle, displayName: r.display_name, avatarColor: r.avatar_color, avatarUrl: r.avatar_url, followers: r.followers, latest: r.latest }));
       const personalize = (await db.query<{ v: boolean | null }>(`SELECT (settings->'privacy'->>'personalizedRecommendations')::boolean AS v FROM user_settings WHERE user_id=$1`, [user.id])).rows[0]?.v !== false;
       if (personalize) {
         const followed = new Set((await db.query<{ creator_id: string }>('SELECT creator_id FROM follows WHERE user_id=$1', [user.id])).rows.map((r) => r.creator_id));
@@ -103,7 +120,7 @@ export function catalogRoutes(db: Db) {
     }
     return c.json({
       featured: featured ? toCard(featured) : null, continuePlaying, popular: popular.map(toCard), newReleases: newReleases.map(toCard),
-      friendsPlaying, recommended: recommended.map(toCard),
+      friendsPlaying, recommended: recommended.map(toCard), recommendedFriends, creatorsToFollow,
     });
   });
 

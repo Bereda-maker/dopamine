@@ -2172,3 +2172,24 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .following-creator-card { min-height: 0; }
   .following-release-intro { align-items: flex-start; flex-direction: column; gap: 5px; }
 }
+
+
+/* ===== Home discovery hub ===== */
+.home-people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s3); }
+.home-person-card { display: grid; gap: var(--s4); background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 8%, var(--card)), var(--card)); }
+.home-person-card > .row { min-width: 0; } .home-person-card > .row > span:last-child { min-width: 0; }
+.home-person-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 11px; border-top: 1px solid var(--border); color: var(--muted); font-size: .78rem; }
+.home-creators-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 285px); gap: var(--s3); overflow-x: auto; padding: 3px 2px var(--s2); scroll-snap-type: x proximity; }
+.home-creator-card { display: grid; gap: 12px; scroll-snap-align: start; background: linear-gradient(145deg, color-mix(in srgb, var(--secondary) 9%, var(--card)), var(--card)); }
+.home-creator-identity { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.home-creator-identity > span:last-child { display: grid; gap: 2px; min-width: 0; } .home-creator-identity small { color: var(--muted); font-size: .76rem; }
+.home-creator-card p { min-height: 36px; color: var(--text-2); font-size: .82rem; }
+.home-creator-card .btn { justify-self: start; }
+.home-tool-strip { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s5); align-items: center; padding: clamp(20px, 4vw, 32px); border: 1px solid color-mix(in srgb, var(--secondary) 30%, var(--border)); border-radius: var(--r-lg); background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--secondary) 17%, transparent), transparent 30%), var(--surface); }
+.home-tool-strip h2 { margin-top: 9px; font-size: clamp(1.4rem, 3vw, 2rem); } .home-tool-strip p { margin-top: 8px; max-width: 38ch; }
+.home-tool-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.home-tool-links a { display: grid; gap: 9px; min-height: 94px; padding: 13px; border: 1px solid var(--border); border-radius: var(--r-md); color: var(--text); background: var(--card); text-decoration: none; transition: transform .16s, border-color .16s, background .16s; }
+.home-tool-links a:hover { transform: translateY(-2px); border-color: var(--secondary); background: var(--card-hover); }
+.home-tool-links a > svg { color: var(--secondary); } .home-tool-links span { display: grid; gap: 2px; } .home-tool-links small { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+@media (max-width: 760px) { .home-tool-strip { grid-template-columns: 1fr; } }
+@media (max-width: 500px) { .home-tool-links { grid-template-columns: 1fr; } .home-tool-links a { min-height: 60px; grid-template-columns: 24px 1fr; align-items: center; } }

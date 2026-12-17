@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cover } from '../art';
 import { Icon } from '../icons';
-import { get, useAsync, type GameCardData } from '../lib/api';
+import { get, post, useAsync, type GameCardData } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { Avatar, Badge, CardSkeletons, ErrorState, EmptyState, GameCard, LinkButton, Section, Skeleton, Tabs, ago, usePageTitle } from '../ui';
+import { Avatar, Badge, Button, CardSkeletons, ErrorState, EmptyState, GameCard, LinkButton, Section, Skeleton, Tabs, ago, useAction, usePageTitle } from '../ui';
 
 const TAB_SORT = { featured: 'recommended', popular: 'popular', recent: 'newest' } as const;
 /** Featured / Popular / Recent gallery with category chips. */
@@ -23,7 +23,7 @@ function Gallery() {
 }
 
 export default function Home() {
-  usePageTitle('Home'); const { me } = useAuth();
+  usePageTitle('Home'); const { me } = useAuth(); const { run } = useAction();
   const s = useAsync(() => get('/home'), [me?.id]);
   if (s.loading && !s.data) return <div className="stack-lg"><Skeleton h={360} /><CardSkeletons n={4} /></div>;
   if (s.error && !s.data) return <ErrorState error={s.error} onRetry={s.reload} />;
@@ -62,6 +62,9 @@ export default function Home() {
         </Section>
       )}
       {me && d.friendsPlaying.length === 0 && <div className="notice info"><div>No friends are in a room right now. <Link to="/activity">Add friends</Link> to see what they play.</div></div>}
+      {me && d.recommendedFriends?.length > 0 && <Section title="People you may know" to="/activity?tab=f"><div className="home-people-grid">{d.recommendedFriends.map((p: any) => <div key={p.id} className="home-person-card card"><Link to={`/u/${p.username}`} className="row nowrap" style={{ textDecoration: 'none', color: 'var(--text)' }}><Avatar name={p.displayName} color={p.avatarColor} image={p.avatarUrl} size={44} /><span><b>{p.displayName}</b><br /><span className="small muted">@{p.username}</span></span></Link><div className="home-person-meta"><span>{p.rounds ? `${p.rounds} rounds played` : 'New to the lobby'}</span><Button size="sm" variant="primary" onClick={async () => { const r = await run(() => post('/friends/request', { username: p.username }), 'Friend request sent'); if (r) s.reload(); }}>Add friend</Button></div></div>)}</div></Section>}
+      {me && d.creatorsToFollow?.length > 0 && <Section title="Creators to follow" to="/explore?sort=creatorFavorites"><div className="home-creators-row">{d.creatorsToFollow.map((c: any) => <div key={c.id} className="home-creator-card card"><Link to={`/c/${c.handle}`} className="home-creator-identity"><span className="following-avatar-ring"><Avatar name={c.displayName} color={c.avatarColor} image={c.avatarUrl} size={42} /></span><span><b>{c.displayName}</b><small>@{c.handle}</small></span></Link><p>{c.latest ? `Latest: ${c.latest}` : 'Exploring new ideas'}</p><Button size="sm" onClick={async () => { const r = await run(() => post(`/creators/${c.id}/follow`), `Following ${c.displayName}`); if (r) s.reload(); }}><Icon name="heart" size={14} />Follow</Button></div>)}</div></Section>}
+      {me && <section className="home-tool-strip"><div><span className="workspace-kicker"><Icon name="sparkles" size={14} />MAKE IT YOURS</span><h2>Keep your next move close.</h2><p className="text2">Save games for later, catch up with friends, or tune your notification flow.</p></div><div className="home-tool-links"><Link to="/saved"><Icon name="bookmark" size={17} /><span><b>Saved games</b><small>Your play-later shelf</small></span></Link><Link to="/activity"><Icon name="bell" size={17} /><span><b>Activity</b><small>Invites and friend updates</small></span></Link><Link to="/settings"><Icon name="settings" size={17} /><span><b>Personalize</b><small>Make the app feel yours</small></span></Link></div></section>}
       <Gallery />
       {me && d.recommended.length > 0 && <Section title="Recommended for you" to="/explore"><div className="grid-cards">{d.recommended.map((g: GameCardData) => <GameCard key={g.id} g={g} />)}</div></Section>}
     </div>
