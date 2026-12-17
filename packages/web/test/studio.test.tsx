@@ -194,6 +194,26 @@ describe('shared site footer', () => {
     expect(screen.getByRole('link', { name: /Responsible play/ })).toHaveAttribute('href', '/help#safety');
     expect(screen.getByText(/Every round is free\. Results are simulated\. No prizes or cash-outs\./)).toBeInTheDocument();
   });
+
+  it('offers working social-share destinations and a reduced-motion-aware Back to top control', () => {
+    render(<MemoryRouter><SiteFooter /></MemoryRouter>);
+    const shares = screen.getByRole('navigation', { name: 'Share Dopamine' });
+    const facebook = shares.querySelector<HTMLAnchorElement>('a[aria-label="Share Dopamine on Facebook"]');
+    const x = shares.querySelector<HTMLAnchorElement>('a[aria-label="Share Dopamine on X"]');
+    const whatsapp = shares.querySelector<HTMLAnchorElement>('a[aria-label="Share Dopamine on WhatsApp"]');
+    expect(facebook?.href).toContain('facebook.com/sharer/sharer.php');
+    expect(x?.href).toContain('twitter.com/intent/tweet');
+    expect(whatsapp?.href).toContain('wa.me/?text=');
+    for (const link of [facebook, x, whatsapp]) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noreferrer');
+    }
+
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {}, media: query }));
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+  });
 });
 
 describe('prompt composer', () => {

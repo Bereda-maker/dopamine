@@ -92,6 +92,9 @@ export function PromptGallery({ templates, onOpen, selectedId }: { templates: Tp
 }
 
 export function SiteFooter() {
+  const siteUrl = typeof window === 'undefined' ? 'https://dopamine-ashen.vercel.app/' : window.location.origin;
+  const shareUrl = encodeURIComponent(siteUrl);
+  const shareText = encodeURIComponent('Discover original games on Dopamine. Bring your people and make a story.');
   return (
     <footer className="footer2 site-footer">
       <div className="footer-upper">
@@ -137,6 +140,21 @@ export function SiteFooter() {
           <Link to="/help#terms">Terms of use (draft)</Link>
           <Link to="/help#privacy">Privacy policy (draft)</Link>
         </nav>
+      </div>
+
+      <div className="footer-community-row">
+        <div className="footer-community-copy">
+          <h3>Pass the game on</h3>
+          <p>Know someone who’d love a new game night? Share Dopamine with them.</p>
+        </div>
+        <nav className="footer-social-links" aria-label="Share Dopamine">
+          <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on Facebook"><span aria-hidden="true">f</span> Facebook</a>
+          <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on X"><span aria-hidden="true">𝕏</span> X</a>
+          <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on WhatsApp"><span aria-hidden="true">◉</span> WhatsApp</a>
+        </nav>
+        <button className="footer-top-button" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' })}>
+          <span aria-hidden="true">↑</span> Back to top
+        </button>
       </div>
 
       <div className="footer-bottom">
