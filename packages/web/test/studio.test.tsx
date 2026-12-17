@@ -165,6 +165,23 @@ describe('landing FAQ', () => {
   });
 });
 
+describe('landing final call to action', () => {
+  it('pairs the atmospheric game-world art with accessible copy and working actions', () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false, templates: [] } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const section = document.querySelector('.landing-final');
+    expect(section).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Ready to play something different?' })).toBeInTheDocument();
+    expect(section?.querySelector('.final-world-image')).toHaveAttribute('src', '/images/final-cta-world.webp');
+    expect(section?.querySelector('.final-world-image')).toHaveAttribute('alt', '');
+    expect(section?.querySelector('.final-actions a[href="/explore"]')).toBeInTheDocument();
+    expect(section?.querySelector('.final-actions a[href="/auth?mode=up"]')).toBeInTheDocument();
+    expect(section).toHaveTextContent('Free to play');
+    expect(section).toHaveTextContent('Better together');
+    expect(section).toHaveTextContent('Creator-made games');
+  });
+});
+
 describe('prompt composer', () => {
   it('every guided combination produces a prompt that passes validation', () => {
     for (const setting of GUIDE.SETTINGS) for (const tone of GUIDE.TONES) for (const obstacle of GUIDE.OBSTACLES) for (const goal of GUIDE.GOALS) {

@@ -67,9 +67,10 @@ describe('plans', () => {
     expect(checkSpecAgainstPlan(spec, 'PREMIUM')).toEqual([]);
   });
   it('discovery ranking has no plan input, so subscriptions cannot buy visibility', () => {
-    const stats = { distinctPlayers: 1, distinctReturning: 0, invitesCompleted: 0, completedSessions: 0, startedSessions: 0, reports: 0, publishedAt: new Date() };
+    const now = new Date();
+    const stats = { distinctPlayers: 1, distinctReturning: 0, invitesCompleted: 0, completedSessions: 0, startedSessions: 0, reports: 0, publishedAt: now };
     expect(Object.keys(stats).join()).not.toMatch(/plan|premium|subscription/i);
-    expect(rankScore(stats, new Date())).toBe(rankScore({ ...stats }, new Date()));
+    expect(rankScore(stats, now)).toBe(rankScore({ ...stats }, now));
   });
 });
 

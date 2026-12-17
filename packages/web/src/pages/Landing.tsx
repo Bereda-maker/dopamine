@@ -286,7 +286,20 @@ export default function Landing() {
       </section>
 
       <section className="landing-final" aria-labelledby="final-title">
-        <div className="final-glow" aria-hidden="true" /><span className="landing-kicker">YOUR NEXT GAME NIGHT</span><h2 id="final-title">Bring a friend.<br /><em>See what you can figure out.</em></h2><p>Pick a game and make the next move together.</p><div className="landing-actions"><LinkButton to="/explore" variant="primary" size="lg">Explore games <span aria-hidden="true">→</span></LinkButton><LinkButton to="/auth?mode=up" size="lg">Create an account</LinkButton></div>
+        <img className="final-world-image" src="/images/final-cta-world.webp" alt="" aria-hidden="true" />
+        <div className="final-glow" aria-hidden="true" />
+        <span className="final-eyebrow"><span aria-hidden="true">✦</span> YOUR NEXT GAME STARTS HERE <span aria-hidden="true">✦</span></span>
+        <h2 id="final-title">Ready to play<br />something <em>different?</em></h2>
+        <p>Discover new games. Bring your friends. Make unforgettable moments.</p>
+        <div className="landing-actions final-actions">
+          <LinkButton to="/explore" variant="primary" size="lg">Explore games <span aria-hidden="true">→</span></LinkButton>
+          <LinkButton to="/auth?mode=up" size="lg">Create an account</LinkButton>
+        </div>
+        <div className="final-highlights" aria-label="Dopamine highlights">
+          <span><i aria-hidden="true">✦</i> Free to play</span>
+          <span><i aria-hidden="true">✦</i> Better together</span>
+          <span><i aria-hidden="true">✦</i> Creator-made games</span>
+        </div>
       </section>
 
       <SiteFooter />
