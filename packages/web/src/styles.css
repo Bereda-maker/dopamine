@@ -1766,3 +1766,27 @@ svg.pv { width: 100%; height: 100%; display: block; }
   :root:not([data-theme]) .auth-switch-copy button { color: #8749c9; }
   :root:not([data-theme]) .auth-footer-note { color: #8b809b; }
 }
+
+/* Keep the shared navbar consistent with Home whenever the app is in light mode. */
+:root[data-theme='light'] .marketing-header { border-bottom-color: var(--home-outline); background: var(--home-header); box-shadow: 0 7px 24px rgba(51,35,72,.07); backdrop-filter: none; }
+:root[data-theme='light'] .marketing-header .logo { color: var(--home-ink); }
+:root[data-theme='light'] .marketing-nav { border-color: var(--home-outline); background: var(--home-nav-surface); }
+:root[data-theme='light'] .marketing-nav a, :root[data-theme='light'] .marketing-discover-trigger { color: var(--home-copy); }
+:root[data-theme='light'] .marketing-nav a:hover, :root[data-theme='light'] .marketing-discover-trigger:hover, :root[data-theme='light'] .marketing-discover-trigger[aria-expanded='true'] { color: var(--home-ink); background: #e9e1f3; }
+:root[data-theme='light'] .marketing-nav a[aria-current='page'] { color: #fff; background: linear-gradient(110deg, #7048b2, #9c3e77); box-shadow: 0 4px 12px rgba(93,61,143,.2); }
+:root[data-theme='light'] .marketing-header .theme-toggle, :root[data-theme='light'] .marketing-mobile-menu .icon-btn, :root[data-theme='light'] .marketing-search .icon-btn { border-color: var(--home-outline); background: #fff; color: var(--home-ink); }
+:root[data-theme='light'] .marketing-header .theme-toggle:hover, :root[data-theme='light'] .marketing-mobile-menu .icon-btn:hover, :root[data-theme='light'] .marketing-search .icon-btn:hover { background: var(--home-accent-soft); }
+:root[data-theme='light'] .marketing-header .marketing-join { background: linear-gradient(105deg, #a32b5c, #764caf); color: #fff; box-shadow: 0 5px 16px rgba(115,63,144,.18); }
+:root[data-theme='light'] .marketing-header .marketing-join:hover { filter: brightness(1.06); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .marketing-header { border-bottom-color: var(--home-outline); background: var(--home-header); box-shadow: 0 7px 24px rgba(51,35,72,.07); backdrop-filter: none; }
+  :root:not([data-theme]) .marketing-header .logo { color: var(--home-ink); }
+  :root:not([data-theme]) .marketing-nav { border-color: var(--home-outline); background: var(--home-nav-surface); }
+  :root:not([data-theme]) .marketing-nav a, :root:not([data-theme]) .marketing-discover-trigger { color: var(--home-copy); }
+  :root:not([data-theme]) .marketing-nav a:hover, :root:not([data-theme]) .marketing-discover-trigger:hover, :root:not([data-theme]) .marketing-discover-trigger[aria-expanded='true'] { color: var(--home-ink); background: #e9e1f3; }
+  :root:not([data-theme]) .marketing-nav a[aria-current='page'] { color: #fff; background: linear-gradient(110deg, #7048b2, #9c3e77); box-shadow: 0 4px 12px rgba(93,61,143,.2); }
+  :root:not([data-theme]) .marketing-header .theme-toggle, :root:not([data-theme]) .marketing-mobile-menu .icon-btn, :root:not([data-theme]) .marketing-search .icon-btn { border-color: var(--home-outline); background: #fff; color: var(--home-ink); }
+  :root:not([data-theme]) .marketing-header .theme-toggle:hover, :root:not([data-theme]) .marketing-mobile-menu .icon-btn:hover, :root:not([data-theme]) .marketing-search .icon-btn:hover { background: var(--home-accent-soft); }
+  :root:not([data-theme]) .marketing-header .marketing-join { background: linear-gradient(105deg, #a32b5c, #764caf); color: #fff; box-shadow: 0 5px 16px rgba(115,63,144,.18); }
+  :root:not([data-theme]) .marketing-header .marketing-join:hover { filter: brightness(1.06); }
+}
