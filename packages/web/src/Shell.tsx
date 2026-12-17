@@ -107,12 +107,25 @@ export function PlayerShell() {
 
 /** Creator and admin areas retain their section tabs beneath the shared site navigation. */
 export function AreaShell({ area, links }: { area: 'Creator studio' | 'Admin'; links: { to: string; label: string; end?: boolean }[] }) {
+  const { me } = useAuth();
+  const isAdmin = area === 'Admin';
   return <div className="app">
     <a href="#main" className="skip">Skip to content</a>
     <AnnouncementBar />
     <SiteHeader />
     <main id="main" className="shell-main" tabIndex={-1} style={{ paddingBottom: 64 }}>
-      <nav className="admin-nav" aria-label={`${area} sections`}>{links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className="nav-link">{l.label}</NavLink>)}</nav>
+      <section className={`workspace-banner ${isAdmin ? 'workspace-banner-admin' : 'workspace-banner-creator'}`}>
+        <div className="workspace-banner-copy">
+          <span className="workspace-kicker"><Icon name={isAdmin ? 'shield' : 'wand'} size={14} />{area}</span>
+          <h1>{isAdmin ? 'Keep the platform healthy.' : `Make something worth sharing, ${me?.profile.displayName?.split(' ')[0] ?? 'creator'}.`}</h1>
+          <p>{isAdmin ? 'A focused command center for review, trust and growth.' : 'Your creative workspace for building, testing and publishing multiplayer games.'}</p>
+        </div>
+        <div className="workspace-banner-orb" aria-hidden><span>{isAdmin ? 'OPS' : 'LAB'}</span></div>
+      </section>
+      <nav className="admin-nav workspace-nav" aria-label={`${area} sections`}>
+        <span className="workspace-nav-label">Workspace</span>
+        {links.map((l) => <NavLink key={l.to} to={l.to} end={l.end} className="nav-link">{l.label}</NavLink>)}
+      </nav>
       <Outlet />
     </main>
   </div>;

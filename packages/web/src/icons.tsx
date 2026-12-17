@@ -18,6 +18,7 @@ const P: Record<string, string> = {
   sun: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4-1.4M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0z',
   moon: 'M20.8 13A8.5 8.5 0 0 1 11 3.2 8.8 8.8 0 1 0 20.8 13z',
   trophy: 'M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v2a5 5 0 0 0 5 5M17 6h3v2a5 5 0 0 1-5 5M12 13v5M8 21h8M9 18h6',
+  sparkles: 'M12 3l1.2 4.8L18 9l-4.8 1.2L12 15l-1.2-4.8L6 9l4.8-1.2zM19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7z',
 };
 export function Icon({ name, size = 22, label }: { name: string; size?: number; label?: string }) {
   return (

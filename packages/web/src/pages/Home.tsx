@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cover } from '../art';
+import { Icon } from '../icons';
 import { get, useAsync, type GameCardData } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { Avatar, Badge, CardSkeletons, ErrorState, EmptyState, GameCard, LinkButton, Section, Skeleton, Tabs, ago, usePageTitle } from '../ui';
@@ -30,6 +31,10 @@ export default function Home() {
   if (!f) return <EmptyState title="No games yet" body="New games are on the way. Check back soon." action={<LinkButton to="/explore">Explore</LinkButton>} />;
   return (
     <div className="stack-lg">
+      <section className="player-welcome">
+        <div><span className="workspace-kicker"><Icon name="sparkles" size={14} />PLAYER LOUNGE</span><h1>Ready for your next great round?</h1><p className="text2">Pick a game, invite someone you like, and make a memory together.</p></div>
+        <LinkButton to="/explore" variant="primary"><Icon name="compass" size={18} />Explore games</LinkButton>
+      </section>
       <section className="hero" aria-label="Featured game">
         <Cover slug={f.slug} hue={f.accentHue} />
         <div className="hero-body">

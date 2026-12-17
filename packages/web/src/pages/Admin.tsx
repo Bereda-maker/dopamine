@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Icon } from '../icons';
 import { MapView } from '../art';
 import { get, post, put, useAsync } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -21,9 +22,13 @@ function Overview() {
     <div className="stack-lg"><h1>Platform overview</h1>
       <Async state={s} skeleton={<CardSkeletons n={4} />}>{(d) => (
         <>
+          <section className="dashboard-hero admin-dashboard-hero">
+            <div><span className="workspace-kicker"><Icon name="shield" size={14} />OPERATIONS CENTER</span><h2>Clarity for every important decision.</h2><p>Review the health of the community, keep creators moving, and make every action auditable.</p></div>
+            <div className="admin-hero-stat"><span>Live surface</span><b>{d.publishedGames}</b><small>published games</small></div>
+          </section>
           <Notice tone="success">Real-prize features are <b>off</b>. The prize tables only accept simulated entries, and lifting that needs a reviewed migration after legal clearance.</Notice>
-          <div className="grid-cards">{[['Players', d.users, '/admin/users'], ['Creators', d.creators, '/admin/creators'], ['Published games', d.publishedGames, '/admin/games'], ['Awaiting review', d.pendingSubmissions, '/admin/review'], ['Creator applications', d.pendingApplications, '/admin/creators'], ['Open reports', d.openReports, '/admin/reports'], ['Open appeals', d.openAppeals, '/admin/appeals'], ['Sessions (7 days)', d.sessionsLast7Days, null]].map(([l, n, to]) => (
-            <div key={l as string} className="card stack-sm"><span className="small muted">{l}</span><b style={{ font: '800 2rem var(--font-display)' }} className="num">{n as number}</b>{to && <Link to={to as string} className="small">Open</Link>}</div>))}</div>
+          <div className="grid-cards">{[['Players', d.users, '/admin/users', 'users'], ['Creators', d.creators, '/admin/creators', 'wand'], ['Published games', d.publishedGames, '/admin/games', 'gamepad'], ['Awaiting review', d.pendingSubmissions, '/admin/review', 'clock'], ['Creator applications', d.pendingApplications, '/admin/creators', 'user'], ['Open reports', d.openReports, '/admin/reports', 'flag'], ['Open appeals', d.openAppeals, '/admin/appeals', 'send'], ['Sessions (7 days)', d.sessionsLast7Days, null, 'trophy']].map(([l, n, to, icon]) => (
+            <div key={l as string} className="card metric-card stack-sm"><span className="metric-icon"><Icon name={icon as string} size={17} /></span><span className="small muted">{l}</span><b className="metric-value num">{n as number}</b>{to && <Link to={to as string} className="small">Open →</Link>}</div>))}</div>
         </>)}</Async>
     </div>
   );
