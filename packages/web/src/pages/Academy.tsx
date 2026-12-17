@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { GUIDES, guideBySlug } from '../lib/academy';
 import { Badge, EmptyState, LinkButton, usePageTitle } from '../ui';
@@ -6,6 +7,12 @@ import { SiteFooter } from './Prompts';
 
 export function AcademyHome() {
   usePageTitle('How it works');
+  const [activeStep, setActiveStep] = useState(1);
+  const journeyStates = [
+    { label: 'Choose your next feeling', detail: 'A world is waiting to surprise you.' },
+    { label: 'Make it a shared moment', detail: 'The best stories have someone else in them.' },
+    { label: 'See what happens next', detail: 'Your move changes the shape of the room.' },
+  ];
   return <div className="academy-page">
     <header className="academy-hero">
       <div className="academy-hero-glow" aria-hidden="true" />
@@ -19,11 +26,11 @@ export function AcademyHome() {
     </header>
     <div className="academy-trust-row" aria-label="Dopamine benefits"><span><b>01</b> Play at your pace</span><span><b>02</b> Connect instantly</span><span><b>03</b> Create without limits</span></div>
     <section className="academy-journey" aria-labelledby="play-steps-title">
-      <div className="academy-section-intro"><span className="academy-eyebrow">FOR PLAYERS</span><h2 id="play-steps-title" aria-label="Easy to start. Better together.">A little curiosity<br /><em>goes a long way.</em></h2><p>No complicated setup. Just choose a direction and let the room unfold around you.</p><Link to="/help" className="academy-inline-link">Need a hand? Visit Help <span aria-hidden="true">→</span></Link></div>
+      <div className="academy-section-intro"><span className="academy-eyebrow">FOR PLAYERS</span><h2 id="play-steps-title" aria-label="Easy to start. Better together.">A little curiosity<br /><em>goes a long way.</em></h2><p>No complicated setup. Just choose a direction and let the room unfold around you.</p><Link to="/help" className="academy-inline-link">Need a hand? Visit Help <span aria-hidden="true">→</span></Link><div className={`academy-journey-map map-step-${activeStep}`} aria-live="polite"><div className="journey-map-heading"><span className="journey-live-dot" />PLAYER JOURNEY</div><div className="journey-map-art" aria-hidden="true"><svg viewBox="0 0 300 108" preserveAspectRatio="none"><path className="journey-trail-base" d="M18 78 C72 18, 98 92, 151 43 S225 17, 282 68" /><path className="journey-trail-progress" d="M18 78 C72 18, 98 92, 151 43 S225 17, 282 68" /></svg><span className="journey-node node-one">✦</span><span className="journey-node node-two">◎</span><span className="journey-node node-three">↗</span></div><b>{journeyStates[activeStep - 1]?.label}</b><small>{journeyStates[activeStep - 1]?.detail}</small></div></div>
       <div className="academy-step-list">
-        <article className="academy-step-card step-pink"><div className="academy-step-top"><span className="academy-number">01</span><span className="academy-step-icon"><Icon name="compass" size={22} /></span></div><h3>Pick a vibe</h3><p>Browse playful worlds, clever challenges, and games made for a shared screen.</p><span className="academy-step-caption">DISCOVER</span></article>
-        <article className="academy-step-card step-purple"><div className="academy-step-top"><span className="academy-number">02</span><span className="academy-step-icon"><Icon name="users" size={22} /></span></div><h3>Invite your people</h3><p>Open a room, share a link, and turn “what should we do?” into “one more round.”</p><span className="academy-step-caption">CONNECT</span></article>
-        <article className="academy-step-card step-blue"><div className="academy-step-top"><span className="academy-number">03</span><span className="academy-step-icon"><Icon name="play" size={22} /></span></div><h3>Make the move</h3><p>Read the room, trust your teammate, and see what your choices unlock together.</p><span className="academy-step-caption">PLAY</span></article>
+        <article tabIndex={0} aria-current={activeStep === 1 ? 'step' : undefined} onMouseEnter={() => setActiveStep(1)} onFocus={() => setActiveStep(1)} className={`academy-step-card step-pink ${activeStep === 1 ? 'is-active' : ''}`}><div className="academy-step-top"><span className="academy-number">01</span><span className="academy-step-icon"><Icon name="compass" size={22} /></span></div><h3>Pick a vibe</h3><p>Browse playful worlds, clever challenges, and games made for a shared screen.</p><span className="academy-step-caption">DISCOVER</span></article>
+        <article tabIndex={0} aria-current={activeStep === 2 ? 'step' : undefined} onMouseEnter={() => setActiveStep(2)} onFocus={() => setActiveStep(2)} className={`academy-step-card step-purple ${activeStep === 2 ? 'is-active' : ''}`}><div className="academy-step-top"><span className="academy-number">02</span><span className="academy-step-icon"><Icon name="users" size={22} /></span></div><h3>Invite your people</h3><p>Open a room, share a link, and turn “what should we do?” into “one more round.”</p><span className="academy-step-caption">CONNECT</span></article>
+        <article tabIndex={0} aria-current={activeStep === 3 ? 'step' : undefined} onMouseEnter={() => setActiveStep(3)} onFocus={() => setActiveStep(3)} className={`academy-step-card step-blue ${activeStep === 3 ? 'is-active' : ''}`}><div className="academy-step-top"><span className="academy-number">03</span><span className="academy-step-icon"><Icon name="play" size={22} /></span></div><h3>Make the move</h3><p>Read the room, trust your teammate, and see what your choices unlock together.</p><span className="academy-step-caption">PLAY</span></article>
       </div>
     </section>
     <section className="academy-create" aria-labelledby="creator-guides-title">
