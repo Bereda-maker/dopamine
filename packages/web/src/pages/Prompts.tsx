@@ -148,9 +148,9 @@ export function SiteFooter() {
           <p>Know someone who’d love a new game night? Share Dopamine with them.</p>
         </div>
         <nav className="footer-social-links" aria-label="Share Dopamine">
-          <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on Facebook"><span aria-hidden="true">f</span> Facebook</a>
-          <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on X"><span aria-hidden="true">𝕏</span> X</a>
-          <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on WhatsApp"><span aria-hidden="true">◉</span> WhatsApp</a>
+          <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on Facebook"><SocialMark name="facebook" /> Facebook</a>
+          <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on X"><SocialMark name="x" /> X</a>
+          <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noreferrer" aria-label="Share Dopamine on WhatsApp"><SocialMark name="whatsapp" /> WhatsApp</a>
         </nav>
         <button className="footer-top-button" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth' })}>
           <span aria-hidden="true">↑</span> Back to top
@@ -163,6 +163,12 @@ export function SiteFooter() {
       </div>
     </footer>
   );
+}
+
+function SocialMark({ name }: { name: 'facebook' | 'x' | 'whatsapp' }) {
+  if (name === 'facebook') return <svg className="social-mark facebook-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H8v3.1h2.8v8h3.4Z" /></svg>;
+  if (name === 'x') return <svg className="social-mark x-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 4h3.7l3.6 4.8L16.8 4h2.1l-5.4 6.2L19.8 20h-3.7l-4-5.3L7.2 20H5.1l5.7-6.7L5.2 4Zm3 1.7H7.1l8.8 12.6h1.1L8.2 5.7Z" /></svg>;
+  return <svg className="social-mark whatsapp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.7 8.7 0 0 0-7.5 13.1L3.2 21l4.9-1.3A8.7 8.7 0 1 0 12 3.2Z" /><path d="M8.7 8.1c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.2-.1.3 0 .5.5.9 1.2 1.6 2.1 2.1.2.1.3.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.6.8c.2.1.3.3.2.6-.2.8-.8 1.4-1.5 1.6-.6.2-1.5 0-2.5-.4-1.4-.6-2.6-1.7-3.5-2.8-.8-1-1.3-2-1.3-2.9 0-.6.3-1.2.8-1.7Z" /></svg>;
 }
 
 /** The prompt-library home: hero, gallery, pricing, academy. Shown to visitors at / and to everyone at /prompts. */
