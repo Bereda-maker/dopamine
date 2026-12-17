@@ -51,12 +51,33 @@ export function PricingPlans({ billing, plan, role, onChanged }: { billing: Bill
 export default function Plans() {
   usePageTitle('Plans'); const s = useAsync(() => get('/creator/subscription'), []);
   return (
-    <div className="stack-lg"><h1>Plans</h1>
-      <Async state={s}>{(d) => (
-        <>
-          <div className="stats card"><div className="stat"><span className="small muted">Plan</span><b>{d.plan === 'PREMIUM' ? 'Premium' : 'Free'}</b></div><div className="stat"><span className="small muted">Generations left this month</span><b className="num">{d.usage.generationsLeft} / {d.usage.generationsLimit}</b></div><div className="stat"><span className="small muted">Active games</span><b className="num">{d.usage.activeGames} / {d.usage.activeGamesLimit}</b></div></div>
-          <PricingPlans billing={d.billing} plan={d.plan} role="creator" onChanged={s.reload} />
-        </>)}</Async>
+    <div className="pricing-page">
+      <section className="pricing-hero">
+        <div className="pricing-hero-copy">
+          <span className="eyebrow"><Icon name="wand" size={15} /> Creator plans</span>
+          <h1>Make more room for your <em>best ideas.</em></h1>
+          <p className="lead">Start with the tools you need to ship your first game. Upgrade when your worlds get bigger, stranger, and harder to solve.</p>
+          <div className="pricing-hero-actions"><a className="cta-lg" href="#compare">Compare plans <span aria-hidden>↓</span></a><span className="pricing-note"><Icon name="check" size={16} /> Players always play free</span></div>
+        </div>
+        <div className="pricing-orbit" aria-label="Creator plan highlights">
+          <div className="orbit-ring orbit-ring-a" /><div className="orbit-ring orbit-ring-b" />
+          <div className="orbit-core"><Icon name="wand" size={30} /><b>Build<br />the unexpected</b></div>
+          <span className="orbit-chip orbit-chip-a"><b>100</b><small>monthly generations</small></span><span className="orbit-chip orbit-chip-b"><b>25</b><small>active games</small></span><span className="orbit-chip orbit-chip-c"><b>Expert</b><small>difficulty unlocked</small></span>
+        </div>
+      </section>
+
+      <div className="pricing-principles" aria-label="Pricing principles">
+        <div><Icon name="gamepad" size={20} /><span><b>Free to play</b><small>Plans only affect creator tools.</small></span></div><div><Icon name="shareNodes" size={20} /><span><b>Same discovery</b><small>No paid boost in rankings or review.</small></span></div><div><Icon name="trophy" size={20} /><span><b>Same creator fund</b><small>Every creator plays by the same rules.</small></span></div>
+      </div>
+
+      <section id="compare" className="pricing-compare stack-lg">
+        <div className="pricing-section-head"><div><span className="landing-kicker">CHOOSE YOUR CREATOR MODE</span><h2>Simple plans. More possibility.</h2></div><p className="text2">No hidden tiers. No player paywalls. Just more space to make.</p></div>
+        <Async state={s}>{(d) => <><div className="pricing-account card"><span className="pricing-account-icon"><Icon name="user" size={19} /></span><span><b>You are on {d.plan === 'PREMIUM' ? 'Premium' : 'Free'}</b><small>{d.usage.generationsLeft} generations and {d.usage.activeGamesLimit - d.usage.activeGames} game slots left this month</small></span><a href="#compare">View limits ↓</a></div><PricingPlans billing={d.billing} plan={d.plan} role="creator" onChanged={s.reload} /></>}</Async>
+      </section>
+
+      <section className="pricing-details"><div className="pricing-detail-card"><span className="pricing-detail-number">01</span><h3>Start small, publish early</h3><p className="text2">Free includes five prompt generations every month, two active games, and everything needed to test, review, publish, and learn.</p></div><div className="pricing-detail-card accent"><span className="pricing-detail-number">02</span><h3>Go deeper when you are ready</h3><p className="text2">Premium unlocks the full template library, 100 generations, bigger maps, and Hard + Expert difficulty for ambitious ideas.</p></div><div className="pricing-detail-card"><span className="pricing-detail-number">03</span><h3>Your audience never pays</h3><p className="text2">Players always play free. Your plan changes your canvas, not who gets to discover or enjoy your work.</p></div></section>
+
+      <section className="pricing-faq card"><div><span className="landing-kicker">GOOD TO KNOW</span><h2>Built for experiments, not lock-in.</h2></div><div className="pricing-faq-list"><p><b>Can I start for free?</b><span>Yes. Free is a real plan, not a trial. Keep publishing with it for as long as you like.</span></p><p><b>Will Premium change my reach?</b><span>No. Ranking, review order, discovery, and creator-fund rules stay the same for every creator.</span></p></div></section>
     </div>
   );
 }
