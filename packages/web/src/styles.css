@@ -1070,3 +1070,31 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .footer-top-button { grid-row: auto; justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { .footer-social-links a, .footer-top-button { transition: none; } }
+
+/* Decorative transitions create a varied, flowing rhythm between landing-page bands. */
+.section-transition { position: relative; z-index: 2; height: 78px; margin: -28px -4.5vw; overflow: hidden; pointer-events: none; }
+.section-transition svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.section-transition .transition-ribbon { transition: fill .35s ease; }
+.section-transition-layered .transition-ribbon-back { fill: rgba(113, 83, 184, .15); }
+.section-transition-layered .transition-ribbon-middle { fill: rgba(91, 111, 204, .12); }
+.section-transition-layered .transition-ribbon-front { fill: rgba(224, 91, 165, .095); }
+.section-transition-asymmetric .transition-ribbon-back { fill: rgba(79, 91, 173, .15); }
+.section-transition-asymmetric .transition-ribbon-middle { fill: rgba(153, 91, 184, .13); }
+.section-transition-asymmetric .transition-ribbon-front { fill: rgba(235, 112, 151, .085); }
+.section-transition-ribbon .transition-ribbon-back { fill: rgba(114, 70, 164, .14); }
+.section-transition-ribbon .transition-ribbon-middle { fill: rgba(63, 123, 159, .13); }
+.section-transition-ribbon .transition-ribbon-front { fill: rgba(204, 95, 178, .09); }
+.section-transition-flow .transition-ribbon-back { fill: rgba(49, 128, 151, .14); }
+.section-transition-flow .transition-ribbon-middle { fill: rgba(86, 103, 196, .13); animation: landing-water-flow 16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.section-transition-flow .transition-ribbon-front { fill: rgba(132, 88, 184, .105); }
+.section-transition-arc .transition-ribbon-back { fill: rgba(152, 79, 155, .14); }
+.section-transition-arc .transition-ribbon-middle { fill: rgba(105, 82, 183, .12); }
+.section-transition-arc .transition-ribbon-front { fill: rgba(83, 106, 181, .09); }
+@keyframes landing-water-flow { from { transform: translateX(-1%); } to { transform: translateX(1%); } }
+@media (max-width: 680px) {
+  .section-transition { height: 58px; margin-block: -21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-transition .transition-ribbon { transition: none; }
+  .section-transition-flow .transition-ribbon-middle { animation: none; }
+}

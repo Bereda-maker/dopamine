@@ -23,6 +23,49 @@ const TRUST_PILLARS = [
   { icon: 'shield', title: 'Clear play', text: 'Every round is free. Results are simulated. No prizes are awarded.' },
 ] as const;
 
+const SECTION_TRANSITION_PATHS = {
+  layered: [
+    'M0 42 C180 102 310 18 520 45 C740 74 918 15 1110 42 C1240 62 1360 48 1440 31 L1440 120 L0 120 Z',
+    'M0 62 C190 18 350 96 560 69 C790 39 925 96 1140 68 C1280 50 1370 61 1440 80 L1440 120 L0 120 Z',
+    'M0 82 C210 48 360 112 585 88 C810 63 1030 117 1220 89 C1320 75 1395 79 1440 91 L1440 120 L0 120 Z',
+  ],
+  asymmetric: [
+    'M0 18 C230 36 320 106 590 93 C820 82 910 18 1120 33 C1280 44 1370 74 1440 67 L1440 120 L0 120 Z',
+    'M0 48 C210 57 330 15 520 40 C770 72 930 115 1150 88 C1290 71 1370 45 1440 53 L1440 120 L0 120 Z',
+    'M0 83 C220 101 380 63 620 81 C850 99 1000 54 1200 72 C1320 83 1390 94 1440 84 L1440 120 L0 120 Z',
+  ],
+  ribbon: [
+    'M0 32 C190 10 290 105 510 83 C730 61 780 10 1010 29 C1210 46 1260 115 1440 83 L1440 120 L0 120 Z',
+    'M0 62 C180 99 300 37 500 47 C700 57 820 108 1010 78 C1200 48 1270 28 1440 56 L1440 120 L0 120 Z',
+    'M0 93 C180 63 330 91 520 100 C740 110 820 69 1020 94 C1200 116 1320 78 1440 91 L1440 120 L0 120 Z',
+  ],
+  flow: [
+    'M0 48 C200 105 310 31 520 43 C720 55 890 101 1090 71 C1260 46 1340 32 1440 55 L1440 120 L0 120 Z',
+    'M0 70 C180 34 360 79 540 90 C760 104 920 39 1120 51 C1270 60 1370 92 1440 77 L1440 120 L0 120 Z',
+    'M0 94 C190 80 340 110 550 103 C770 97 920 77 1130 94 C1260 105 1360 93 1440 99 L1440 120 L0 120 Z',
+  ],
+  arc: [
+    'M0 67 C360 -12 1080 -12 1440 67 L1440 120 L0 120 Z',
+    'M0 80 C390 14 1050 14 1440 80 L1440 120 L0 120 Z',
+    'M0 94 C420 48 1020 48 1440 94 L1440 120 L0 120 Z',
+  ],
+} as const;
+
+type SectionTransitionStyle = keyof typeof SECTION_TRANSITION_PATHS;
+
+function SectionTransition({ variant }: { variant: SectionTransitionStyle }) {
+  const [back, middle, front] = SECTION_TRANSITION_PATHS[variant];
+  return (
+    <div className={`section-transition section-transition-${variant}`} aria-hidden="true">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+        <path className="transition-ribbon transition-ribbon-back" d={back} />
+        <path className="transition-ribbon transition-ribbon-middle" d={middle} />
+        <path className="transition-ribbon transition-ribbon-front" d={front} />
+      </svg>
+    </div>
+  );
+}
+
 export default function Landing() {
   usePageTitle('Play together on Dopamine');
   const games = useAsync(() => get<{ total: number; games: GameCardData[]; hasMore: boolean }>('/games?sort=recommended&limit=3'), []);
@@ -58,6 +101,7 @@ export default function Landing() {
       </section>
 
       <div className="landing-ribbon" aria-label="Dopamine gameplay"><span>Pick a world</span><i aria-hidden="true">✳</i><span>Share the clues</span><i aria-hidden="true">✳</i><span>Find the way through</span><i aria-hidden="true">✳</i><span>Play it your way</span></div>
+      <SectionTransition variant="layered" />
 
       <section className="landing-section featured-games-section" id="featured-games" aria-labelledby="featured-title">
         <div className="featured-games-layout">
@@ -88,6 +132,7 @@ export default function Landing() {
         </div>
         <p className="featured-games-note">Illustrative previews: Getaway Plan is a client concept; the other sample titles and creator labels are placeholders pending verified listings.</p>
       </section>
+      <SectionTransition variant="asymmetric" />
 
       <section className="landing-section landing-how" id="how-it-works" aria-labelledby="how-title">
         <div className="landing-how-layout">
@@ -117,6 +162,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      <SectionTransition variant="ribbon" />
 
       <section className="landing-section landing-social" id="play-together" aria-labelledby="social-title">
         <div className="landing-social-layout">
@@ -168,6 +214,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      <SectionTransition variant="flow" />
 
       <section className="landing-section landing-trust-band" id="creator-ecosystem" aria-labelledby="trust-creators-title">
         <div className="trust-band-grid">
@@ -247,6 +294,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      <SectionTransition variant="arc" />
 
       <section className="landing-section landing-faq" id="faq" aria-labelledby="faq-title">
         <div className="faq-layout">
@@ -284,6 +332,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      <SectionTransition variant="layered" />
 
       <section className="landing-final" aria-labelledby="final-title">
         <img className="final-world-image" src="/images/final-cta-world.webp" alt="" aria-hidden="true" />

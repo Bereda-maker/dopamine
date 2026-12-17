@@ -476,3 +476,25 @@ describe('header, how it works, contact and theme', () => {
     applyTheme('SYSTEM'); expect(document.documentElement.dataset.theme).toBeUndefined(); applyTheme('DARK');
   });
 });
+
+
+describe('landing section transitions', () => {
+  it('uses varied decorative wave treatments between major homepage sections', () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const transitions = [...document.querySelectorAll<HTMLElement>('.section-transition')];
+    expect(transitions.map((transition) => transition.className)).toEqual([
+      'section-transition section-transition-layered',
+      'section-transition section-transition-asymmetric',
+      'section-transition section-transition-ribbon',
+      'section-transition section-transition-flow',
+      'section-transition section-transition-arc',
+      'section-transition section-transition-layered',
+    ]);
+    expect(transitions.every((transition) => transition.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(transitions.every((transition) => transition.querySelectorAll('svg path').length === 3)).toBe(true);
+    expect(document.querySelector('.landing-ribbon')?.nextElementSibling).toBe(transitions[0]);
+    expect(document.querySelector('#featured-games')?.nextElementSibling).toBe(transitions[1]);
+    expect(document.querySelector('#how-it-works')?.nextElementSibling).toBe(transitions[2]);
+  });
+});
