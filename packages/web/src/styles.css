@@ -1098,3 +1098,272 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .section-transition .transition-ribbon { transition: none; }
   .section-transition-flow .transition-ribbon-middle { animation: none; }
 }
+
+/* Theme-aware homepage art direction: rich depth in dark mode, crisp opaque surfaces in light mode. */
+.app-marketing {
+  --home-surface-1: #100d18;
+  --home-surface-2: #15111f;
+  --home-surface-3: #1d1729;
+  --home-surface-raised: #211b30;
+  --home-outline: rgba(204, 188, 244, .18);
+  --home-outline-soft: rgba(204, 188, 244, .1);
+  --home-ink: #f8f5ff;
+  --home-copy: #d5cde0;
+  --home-muted: #b6adc3;
+  --home-accent: #b4a0ff;
+  --home-accent-soft: rgba(159, 126, 255, .14);
+  --home-pink-soft: rgba(245, 89, 153, .12);
+  --home-shadow: 0 20px 52px rgba(0, 0, 0, .24);
+  --home-header: rgba(16, 13, 24, .96);
+  --home-nav-surface: #201a2c;
+  background: radial-gradient(ellipse at 75% 18%, rgba(120, 83, 205, .13), transparent 32%), radial-gradient(ellipse at 10% 53%, rgba(235, 75, 143, .055), transparent 28%), var(--bg);
+}
+:root[data-theme='light'] .app-marketing {
+  --home-surface-1: #f5f1fa;
+  --home-surface-2: #fbf9fe;
+  --home-surface-3: #ffffff;
+  --home-surface-raised: #f7f3fc;
+  --home-outline: rgba(71, 52, 93, .17);
+  --home-outline-soft: rgba(71, 52, 93, .11);
+  --home-ink: #2b2037;
+  --home-copy: #51475d;
+  --home-muted: #645a70;
+  --home-accent: #6243af;
+  --home-accent-soft: #eee8fb;
+  --home-pink-soft: #fff0f5;
+  --home-shadow: 0 18px 44px rgba(54, 37, 76, .1);
+  --home-header: #ffffff;
+  --home-nav-surface: #f4f0fa;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .app-marketing {
+    --home-surface-1: #f5f1fa;
+    --home-surface-2: #fbf9fe;
+    --home-surface-3: #ffffff;
+    --home-surface-raised: #f7f3fc;
+    --home-outline: rgba(71, 52, 93, .17);
+    --home-outline-soft: rgba(71, 52, 93, .11);
+    --home-ink: #2b2037;
+    --home-copy: #51475d;
+    --home-muted: #645a70;
+    --home-accent: #6243af;
+    --home-accent-soft: #eee8fb;
+    --home-pink-soft: #fff0f5;
+    --home-shadow: 0 18px 44px rgba(54, 37, 76, .1);
+    --home-header: #ffffff;
+    --home-nav-surface: #f4f0fa;
+    background: radial-gradient(ellipse at 75% 18%, rgba(120, 83, 205, .1), transparent 32%), radial-gradient(ellipse at 10% 53%, rgba(235, 75, 143, .045), transparent 28%), var(--bg);
+  }
+}
+.app-marketing .marketing-header { border-bottom-color: var(--home-outline); background: var(--home-header); box-shadow: 0 9px 28px rgba(32, 22, 51, .11); backdrop-filter: blur(18px) saturate(125%); }
+.app-marketing .marketing-nav { border-color: var(--home-outline-soft); background: var(--home-nav-surface); }
+.app-marketing .marketing-nav a { color: var(--home-copy); }
+.app-marketing .marketing-nav a:hover { color: var(--home-ink); background: var(--home-accent-soft); }
+.app-marketing .marketing-nav a[aria-current='page'] { color: #fff; background: linear-gradient(110deg, #7652ca, #a34e9d); box-shadow: 0 5px 15px rgba(95, 65, 155, .2); }
+.app-marketing .marketing-signin { color: var(--home-copy); }
+.app-marketing .marketing-header .theme-toggle, .app-marketing .marketing-mobile-menu .icon-btn { border-color: var(--home-outline); color: var(--home-ink); }
+.app-marketing .marketing-mobile-menu .icon-btn { background: var(--home-surface-3); }
+.app-marketing .announcement-content { color: #fff; }
+.app-marketing .landing-hero { background: radial-gradient(ellipse at 14% 25%, var(--home-accent-soft), transparent 39%), radial-gradient(ellipse at 43% 86%, var(--home-pink-soft), transparent 34%); }
+.app-marketing .landing-hero::before { background: radial-gradient(ellipse, color-mix(in srgb, var(--primary) 18%, transparent), transparent 69%); }
+.app-marketing .landing-hero-copy { position: relative; z-index: 3; }
+.app-marketing .landing-eyebrow { padding: 8px 14px 8px 11px; border: 1px solid var(--home-outline); border-radius: 999px; background: var(--home-surface-3); box-shadow: 0 5px 20px rgba(55, 38, 83, .09); color: var(--home-copy); }
+.app-marketing .landing-eyebrow svg { color: var(--primary); }
+.app-marketing .landing-hero h1 { color: var(--home-ink); text-shadow: 0 2px 24px color-mix(in srgb, var(--bg) 28%, transparent); }
+.app-marketing .landing-hero h1 em { background: linear-gradient(100deg, #f65383 0%, #ce4ea9 48%, #7768e7 100%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.app-marketing .landing-lead { color: var(--home-copy); }
+.app-marketing .landing-reassurance, .app-marketing .landing-proof { color: var(--home-muted); }
+.app-marketing .landing-proof b { color: var(--home-ink); }
+.app-marketing .landing-avatars span { border-color: var(--bg); }
+.app-marketing .landing-hero .landing-actions .btn:not(.primary) { border-color: var(--home-outline); background: var(--home-surface-3); color: var(--home-ink); box-shadow: 0 8px 24px rgba(41, 28, 62, .1); }
+.app-marketing .landing-hero .landing-actions .btn:not(.primary):hover { border-color: color-mix(in srgb, var(--primary) 48%, var(--home-outline)); background: var(--home-surface-raised); }
+.app-marketing .hero-game-card { border-color: var(--home-outline); background: var(--home-surface-3); color: var(--home-ink); box-shadow: var(--home-shadow); }
+.app-marketing .hero-game-copy b { color: var(--home-ink); }
+.app-marketing .hero-game-copy small, .app-marketing .hero-game-copy > span { color: var(--home-copy); }
+.app-marketing .hero-game-copy i { color: var(--home-muted); }
+.app-marketing .landing-ribbon { position: relative; z-index: 2; border: 1px solid var(--home-outline-soft); border-radius: 18px; background: var(--home-surface-3); box-shadow: 0 8px 28px rgba(43, 29, 68, .07); color: var(--home-copy); }
+.app-marketing .landing-ribbon i { color: var(--primary); }
+.app-marketing .featured-games-section::before { background: radial-gradient(ellipse 360px 280px at 90% 0%, var(--home-accent-soft), transparent 100%), radial-gradient(ellipse 330px 280px at 5% 100%, var(--home-pink-soft), transparent 100%), var(--home-surface-1); }
+.app-marketing .featured-games-intro h2, .app-marketing .landing-how-intro h2 { color: var(--home-ink); }
+.app-marketing .featured-games-intro p, .app-marketing .landing-how-intro p { color: var(--home-copy); }
+.app-marketing .featured-game-card { border-color: var(--home-outline); border-radius: 20px; box-shadow: 0 16px 36px rgba(14, 9, 25, .24); }
+.app-marketing .featured-game-card:hover { border-color: rgba(198, 174, 255, .65); box-shadow: 0 22px 48px rgba(14, 9, 25, .34); }
+.app-marketing .featured-game-card::after { background: linear-gradient(180deg, rgba(12, 10, 18, 0) 13%, rgba(12, 10, 18, .55) 48%, rgba(12, 10, 18, .97) 100%); }
+.app-marketing .landing-how::before { background: radial-gradient(ellipse 350px 270px at 90% 0%, var(--home-pink-soft), transparent 100%), radial-gradient(ellipse 330px 260px at 8% 100%, var(--home-accent-soft), transparent 100%), var(--home-surface-1); }
+.app-marketing .landing-step { position: relative; overflow: hidden; border-color: var(--home-outline); border-radius: 20px; background: linear-gradient(145deg, var(--home-surface-3), var(--home-surface-raised)); box-shadow: 0 16px 36px rgba(25, 18, 40, .12), inset 0 1px rgba(255, 255, 255, .12); transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.app-marketing .landing-step:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--primary) 42%, var(--home-outline)); box-shadow: var(--home-shadow); }
+.app-marketing .step-icon { background: linear-gradient(var(--home-surface-raised), var(--home-surface-raised)) padding-box, linear-gradient(135deg, #8290ff, #f05a9c) border-box; color: var(--home-accent); }
+.app-marketing .step-number { color: var(--home-accent); }
+.app-marketing .landing-step p { color: var(--home-copy); }
+.app-marketing .step-connector { color: var(--home-accent); }
+.app-marketing .landing-social::before { background: radial-gradient(ellipse 380px 300px at 10% 8%, var(--home-accent-soft), transparent 100%), radial-gradient(ellipse 330px 270px at 95% 90%, var(--home-pink-soft), transparent 100%), var(--home-surface-2); }
+.app-marketing .landing-social-copy h2 { color: var(--home-ink); }
+.app-marketing .landing-social-copy > p, .app-marketing .landing-social-features li, .app-marketing .social-room-preview figcaption { color: var(--home-copy); }
+.app-marketing .landing-social-features li svg { color: var(--home-accent); }
+.app-marketing .social-lobby-frame { border-color: var(--home-outline); background: #171321; box-shadow: var(--home-shadow); }
+.app-marketing .social-friends-panel { background: linear-gradient(170deg, #242036, #171321); }
+.app-marketing .social-game-overlay { background: rgba(15, 12, 22, .96); }
+.app-marketing .social-preview-label, .app-marketing .social-online-pill { background: rgba(18, 14, 27, .94); }
+.app-marketing .landing-trust-band { position: relative; isolation: isolate; border: 0; }
+.app-marketing .landing-trust-band::before { content: ''; position: absolute; z-index: -1; inset: 0 -4.5vw; background: radial-gradient(ellipse at 5% 50%, var(--home-pink-soft), transparent 48%), linear-gradient(110deg, var(--home-surface-1), var(--home-surface-2) 54%, var(--home-surface-1)); }
+.app-marketing .trust-overline, .app-marketing .trust-column-lead, .app-marketing .trust-creator-name span, .app-marketing .trust-creator-bio, .app-marketing .trust-published-game-copy small, .app-marketing .trust-studio-step small, .app-marketing .trust-pillar-card p, .app-marketing .trust-rewards-card > p, .app-marketing .trust-responsible-links { color: var(--home-copy); }
+.app-marketing .trust-band-column h2, .app-marketing .trust-creator-name strong, .app-marketing .trust-creator-concept strong, .app-marketing .trust-studio-step strong, .app-marketing .trust-pillar-card h3, .app-marketing .trust-rewards-card h3 { color: var(--home-ink); }
+.app-marketing .trust-profile-card, .app-marketing .trust-creator-concept, .app-marketing .trust-profile-loading, .app-marketing .trust-pillar-card, .app-marketing .trust-rewards-card { border-color: var(--home-outline); background: linear-gradient(145deg, var(--home-surface-3), var(--home-surface-raised)); box-shadow: 0 12px 34px rgba(24, 17, 39, .09); }
+.app-marketing .trust-profile-caption, .app-marketing .trust-studio-eyebrow, .app-marketing .trust-concept-label { color: var(--home-accent); }
+.app-marketing .trust-published-game { border-color: var(--home-outline-soft); background: var(--home-surface-raised); color: var(--home-ink); }
+.app-marketing .trust-profile-follow { border-color: var(--home-outline); background: var(--home-surface-3); color: var(--home-accent); }
+.app-marketing .trust-profile-follow:hover, .app-marketing .trust-explore-link:hover, .app-marketing .trust-responsible-links a:hover { color: var(--home-ink); }
+.app-marketing .trust-creator-concept { border-style: dashed; }
+.app-marketing .trust-concept-avatar, .app-marketing .trust-studio-icon, .app-marketing .trust-pillar-icon { border-color: var(--home-outline-soft); background: var(--home-accent-soft); color: var(--home-accent); }
+.app-marketing .trust-studio-panel { border-color: var(--home-outline); }
+.app-marketing .trust-explore-link, .app-marketing .trust-responsible-links a { color: var(--home-accent); }
+.app-marketing .trust-rewards-card { background: radial-gradient(ellipse at 50% 0%, var(--home-pink-soft), transparent 55%), linear-gradient(150deg, var(--home-surface-3), var(--home-surface-raised)); }
+.app-marketing .trust-status-chip { border-color: rgba(181, 126, 22, .25); background: #fff7e7; color: #74500b; }
+.app-marketing .trust-learn-more { box-shadow: 0 8px 20px rgba(111, 76, 194, .18); }
+.app-marketing .landing-faq::before { background: radial-gradient(ellipse 36rem 25rem at 0% 28%, var(--home-pink-soft), transparent 72%), radial-gradient(ellipse 34rem 25rem at 100% 74%, var(--home-accent-soft), transparent 70%); }
+.app-marketing .faq-intro h2, .app-marketing .faq-question { color: var(--home-ink); }
+.app-marketing .faq-intro h2 em { color: var(--primary); }
+.app-marketing .faq-intro > p, .app-marketing .faq-answer { color: var(--home-copy); }
+.app-marketing .faq-promise { color: var(--home-muted); }
+.app-marketing .faq-promise > span:first-child, .app-marketing .faq-help-arrow { color: var(--home-accent); }
+.app-marketing .faq-help-link { border-color: var(--home-outline); background: linear-gradient(110deg, var(--home-accent-soft), var(--home-surface-3)); color: var(--home-ink); }
+.app-marketing .faq-help-link:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--home-outline)); background: var(--home-surface-3); }
+.app-marketing .faq-help-icon { border-color: var(--home-outline); background: var(--home-pink-soft); color: var(--primary); }
+.app-marketing .faq-help-copy small { color: var(--home-copy); }
+.app-marketing .faq-board { border-color: var(--home-outline); background: radial-gradient(circle at 100% 0%, var(--home-accent-soft), transparent 34%), linear-gradient(145deg, var(--home-surface-3), var(--home-surface-raised)); box-shadow: var(--home-shadow), inset 0 1px rgba(255, 255, 255, .12); }
+.app-marketing .faq-board-head { border-color: var(--home-outline-soft); color: var(--home-muted); }
+.app-marketing .faq-board-head > span:last-child { color: var(--home-accent); }
+.app-marketing .faq-item { border-color: var(--home-outline-soft); background: var(--home-surface-3); }
+.app-marketing .faq-item:hover, .app-marketing .faq-item[open] { border-color: var(--home-outline); background: var(--home-surface-raised); }
+.app-marketing .faq-item summary { color: var(--home-ink); }
+.app-marketing .faq-item summary:hover .faq-question { color: var(--primary); }
+.app-marketing .faq-number { border-color: var(--home-outline-soft); background: var(--home-accent-soft); color: var(--home-accent); }
+.app-marketing .faq-category { color: var(--home-muted); }
+.app-marketing .faq-toggle { border-color: var(--home-outline-soft); color: var(--home-accent); }
+.app-marketing .faq-answer a { color: var(--home-accent); text-decoration-color: color-mix(in srgb, var(--home-accent) 40%, transparent); }
+.app-marketing .faq-answer a:hover { color: var(--primary); }
+.app-marketing .landing-final { border-color: var(--home-outline); border-radius: 34px; box-shadow: 0 28px 70px rgba(22, 13, 38, .28); }
+.app-marketing .final-glow { background: linear-gradient(180deg, rgba(12, 10, 22, .82) 0%, rgba(15, 11, 28, .78) 44%, rgba(15, 10, 25, .46) 78%, rgba(12, 9, 20, .5) 100%), radial-gradient(ellipse at 50% 7%, rgba(109, 76, 177, .32), transparent 52%); }
+.app-marketing .landing-final h2 { text-shadow: 0 4px 30px rgba(8, 5, 18, .48); }
+.app-marketing .landing-final > p { max-width: 60ch; color: rgba(255, 255, 255, .94); text-shadow: 0 2px 16px rgba(7, 5, 18, .82); }
+.app-marketing .final-highlights { color: rgba(255, 255, 255, .94); text-shadow: 0 2px 12px rgba(7, 5, 18, .86); }
+.app-marketing .section-transition-layered .transition-ribbon-back { fill: color-mix(in srgb, var(--home-accent) 19%, transparent); }
+.app-marketing .section-transition-layered .transition-ribbon-middle { fill: color-mix(in srgb, var(--primary) 13%, transparent); }
+.app-marketing .section-transition-layered .transition-ribbon-front { fill: color-mix(in srgb, var(--home-accent) 10%, transparent); }
+.app-marketing .section-transition-asymmetric .transition-ribbon-back { fill: color-mix(in srgb, var(--home-accent) 16%, transparent); }
+.app-marketing .section-transition-asymmetric .transition-ribbon-middle { fill: color-mix(in srgb, var(--primary) 12%, transparent); }
+.app-marketing .section-transition-asymmetric .transition-ribbon-front { fill: color-mix(in srgb, var(--home-accent) 9%, transparent); }
+.app-marketing .section-transition-ribbon .transition-ribbon-back { fill: color-mix(in srgb, var(--primary) 14%, transparent); }
+.app-marketing .section-transition-ribbon .transition-ribbon-middle { fill: color-mix(in srgb, var(--home-accent) 13%, transparent); }
+.app-marketing .section-transition-ribbon .transition-ribbon-front { fill: color-mix(in srgb, var(--primary) 8%, transparent); }
+.app-marketing .section-transition-flow .transition-ribbon-back { fill: color-mix(in srgb, #318097 16%, transparent); }
+.app-marketing .section-transition-flow .transition-ribbon-middle { fill: color-mix(in srgb, var(--home-accent) 14%, transparent); }
+.app-marketing .section-transition-flow .transition-ribbon-front { fill: color-mix(in srgb, var(--primary) 10%, transparent); }
+.app-marketing .section-transition-arc .transition-ribbon-back { fill: color-mix(in srgb, var(--primary) 13%, transparent); }
+.app-marketing .section-transition-arc .transition-ribbon-middle { fill: color-mix(in srgb, var(--home-accent) 13%, transparent); }
+.app-marketing .section-transition-arc .transition-ribbon-front { fill: color-mix(in srgb, #536ab5 10%, transparent); }
+
+/* Light mode uses solid, high-contrast panels instead of dark translucent glass. */
+:root[data-theme='light'] .app-marketing .marketing-header { box-shadow: 0 8px 26px rgba(61, 43, 83, .08); }
+:root[data-theme='light'] .app-marketing .marketing-nav a:hover { color: #362548; }
+:root[data-theme='light'] .app-marketing .marketing-header .theme-toggle { border-color: var(--home-outline); background: var(--home-surface-3); }
+:root[data-theme='light'] .app-marketing .landing-hero { background: radial-gradient(ellipse at 80% 20%, #eee7ff 0%, transparent 40%), radial-gradient(ellipse at 12% 40%, #fff0f5 0%, transparent 42%); }
+:root[data-theme='light'] .app-marketing .landing-hero::before { background: radial-gradient(ellipse, rgba(221, 107, 164, .15), transparent 70%); }
+:root[data-theme='light'] .app-marketing .landing-hero::after { opacity: .45; background: radial-gradient(circle at 68% 30%, rgba(105, 76, 157, .24) 0 1px, transparent 2px), radial-gradient(circle at 82% 63%, rgba(210, 81, 139, .22) 0 1px, transparent 2px), radial-gradient(circle at 55% 72%, rgba(105, 76, 157, .16) 0 1px, transparent 2px); }
+:root[data-theme='light'] .app-marketing .hero-scene-label { color: #fff; }
+:root[data-theme='light'] .app-marketing .hero-game-card { border-color: rgba(255, 255, 255, .24); background: #171321; color: #fff; }
+:root[data-theme='light'] .app-marketing .hero-game-copy b { color: #fff; }
+:root[data-theme='light'] .app-marketing .hero-game-copy small { color: #d7cdeb; }
+:root[data-theme='light'] .app-marketing .hero-game-copy > span { color: #e0d9ea; }
+:root[data-theme='light'] .app-marketing .landing-ribbon { border-color: #e2d9ef; background: #fff; box-shadow: 0 8px 25px rgba(63, 42, 87, .07); }
+:root[data-theme='light'] .app-marketing .featured-games-section::before { background: radial-gradient(ellipse 360px 280px at 90% 0%, #eee8fb, transparent 100%), radial-gradient(ellipse 330px 280px at 5% 100%, #fff0f5, transparent 100%), #f5f1fa; }
+:root[data-theme='light'] .app-marketing .landing-how::before { background: radial-gradient(ellipse 350px 270px at 90% 0%, #fff0f5, transparent 100%), radial-gradient(ellipse 330px 260px at 8% 100%, #eee8fb, transparent 100%), #f5f1fa; }
+:root[data-theme='light'] .app-marketing .landing-social::before { background: radial-gradient(ellipse 380px 300px at 10% 8%, #eee8fb, transparent 100%), radial-gradient(ellipse 330px 270px at 95% 90%, #fff0f5, transparent 100%), #fbf9fe; }
+:root[data-theme='light'] .app-marketing .landing-step { border-color: #ded5eb; background: linear-gradient(145deg, #fff, #f8f5fc); box-shadow: 0 14px 34px rgba(54, 37, 76, .09); }
+:root[data-theme='light'] .app-marketing .step-icon { background: linear-gradient(#fbf9fe, #fbf9fe) padding-box, linear-gradient(135deg, #7880e7, #d55a94) border-box; color: #6145ae; }
+:root[data-theme='light'] .app-marketing .landing-trust-band::before { background: radial-gradient(ellipse at 5% 50%, #fff0f5, transparent 48%), linear-gradient(110deg, #f5f1fa, #fbf9fe 54%, #f5f1fa); }
+:root[data-theme='light'] .app-marketing .trust-profile-card, :root[data-theme='light'] .app-marketing .trust-creator-concept, :root[data-theme='light'] .app-marketing .trust-pillar-card, :root[data-theme='light'] .app-marketing .trust-rewards-card { border-color: #e1d9ec; background: #fff; box-shadow: 0 12px 32px rgba(54, 37, 76, .075); }
+:root[data-theme='light'] .app-marketing .trust-profile-loading { border-color: #e1d9ec; background: linear-gradient(105deg, #f6f2fb, #ece5f7, #f6f2fb); }
+:root[data-theme='light'] .app-marketing .trust-published-game, :root[data-theme='light'] .app-marketing .trust-profile-follow { border-color: #e5deef; background: #f7f3fc; }
+:root[data-theme='light'] .app-marketing .trust-concept-avatar, :root[data-theme='light'] .app-marketing .trust-studio-icon, :root[data-theme='light'] .app-marketing .trust-pillar-icon { border-color: #e4dcf1; background: #f0eafa; }
+:root[data-theme='light'] .app-marketing .trust-rewards-card { background: radial-gradient(ellipse at 50% 0%, #fff4e4, transparent 55%), #fff; }
+:root[data-theme='light'] .app-marketing .faq-help-link { border-color: #e1d8ed; background: linear-gradient(110deg, #f1ebfa, #fff); }
+:root[data-theme='light'] .app-marketing .faq-board { border-color: #dfd6eb; background: linear-gradient(145deg, #fff, #f8f5fc); box-shadow: 0 18px 42px rgba(54, 37, 76, .09); }
+:root[data-theme='light'] .app-marketing .faq-board-head { border-color: #e6e0ee; }
+:root[data-theme='light'] .app-marketing .faq-item { border-color: #e8e1ef; background: #fff; }
+:root[data-theme='light'] .app-marketing .faq-item:hover, :root[data-theme='light'] .app-marketing .faq-item[open] { border-color: #d3c6e5; background: #f8f5fc; }
+:root[data-theme='light'] .app-marketing .faq-item summary:hover .faq-question { color: #a82959; }
+:root[data-theme='light'] .app-marketing .faq-toggle { border-color: #e3daee; }
+:root[data-theme='light'] .app-marketing .faq-answer a { color: #594099; }
+:root[data-theme='light'] .app-marketing .faq-answer a:hover { color: #a82959; }
+:root[data-theme='light'] .app-marketing .landing-final { border-color: rgba(255, 255, 255, .28); }
+:root[data-theme='light'] .app-marketing .section-transition-layered .transition-ribbon-back { fill: rgba(104, 73, 175, .22); }
+:root[data-theme='light'] .app-marketing .section-transition-layered .transition-ribbon-middle { fill: rgba(197, 67, 121, .16); }
+:root[data-theme='light'] .app-marketing .section-transition-layered .transition-ribbon-front { fill: rgba(104, 73, 175, .12); }
+:root[data-theme='light'] .app-marketing .section-transition-asymmetric .transition-ribbon-back { fill: rgba(104, 73, 175, .2); }
+:root[data-theme='light'] .app-marketing .section-transition-asymmetric .transition-ribbon-middle { fill: rgba(197, 67, 121, .15); }
+:root[data-theme='light'] .app-marketing .section-transition-asymmetric .transition-ribbon-front { fill: rgba(104, 73, 175, .12); }
+:root[data-theme='light'] .app-marketing .section-transition-ribbon .transition-ribbon-back { fill: rgba(197, 67, 121, .18); }
+:root[data-theme='light'] .app-marketing .section-transition-ribbon .transition-ribbon-middle { fill: rgba(104, 73, 175, .17); }
+:root[data-theme='light'] .app-marketing .section-transition-ribbon .transition-ribbon-front { fill: rgba(197, 67, 121, .12); }
+:root[data-theme='light'] .app-marketing .section-transition-flow .transition-ribbon-back { fill: rgba(43, 132, 143, .2); }
+:root[data-theme='light'] .app-marketing .section-transition-flow .transition-ribbon-middle { fill: rgba(104, 73, 175, .18); }
+:root[data-theme='light'] .app-marketing .section-transition-flow .transition-ribbon-front { fill: rgba(197, 67, 121, .14); }
+:root[data-theme='light'] .app-marketing .section-transition-arc .transition-ribbon-back { fill: rgba(197, 67, 121, .18); }
+:root[data-theme='light'] .app-marketing .section-transition-arc .transition-ribbon-middle { fill: rgba(104, 73, 175, .17); }
+:root[data-theme='light'] .app-marketing .section-transition-arc .transition-ribbon-front { fill: rgba(83, 106, 181, .12); }
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .app-marketing .marketing-header { box-shadow: 0 8px 26px rgba(61, 43, 83, .08); }
+  :root:not([data-theme]) .app-marketing .marketing-nav a:hover { color: #362548; }
+  :root:not([data-theme]) .app-marketing .marketing-header .theme-toggle { border-color: var(--home-outline); background: var(--home-surface-3); }
+  :root:not([data-theme]) .app-marketing .landing-hero { background: radial-gradient(ellipse at 80% 20%, #eee7ff 0%, transparent 40%), radial-gradient(ellipse at 12% 40%, #fff0f5 0%, transparent 42%); }
+  :root:not([data-theme]) .app-marketing .landing-hero::before { background: radial-gradient(ellipse, rgba(221, 107, 164, .15), transparent 70%); }
+  :root:not([data-theme]) .app-marketing .landing-hero::after { opacity: .45; background: radial-gradient(circle at 68% 30%, rgba(105, 76, 157, .24) 0 1px, transparent 2px), radial-gradient(circle at 82% 63%, rgba(210, 81, 139, .22) 0 1px, transparent 2px), radial-gradient(circle at 55% 72%, rgba(105, 76, 157, .16) 0 1px, transparent 2px); }
+  :root:not([data-theme]) .app-marketing .hero-scene-label { color: #fff; }
+  :root:not([data-theme]) .app-marketing .hero-game-card { border-color: rgba(255, 255, 255, .24); background: #171321; color: #fff; }
+  :root:not([data-theme]) .app-marketing .hero-game-copy b { color: #fff; }
+  :root:not([data-theme]) .app-marketing .hero-game-copy small { color: #d7cdeb; }
+  :root:not([data-theme]) .app-marketing .hero-game-copy > span { color: #e0d9ea; }
+  :root:not([data-theme]) .app-marketing .landing-ribbon { border-color: #e2d9ef; background: #fff; box-shadow: 0 8px 25px rgba(63, 42, 87, .07); }
+  :root:not([data-theme]) .app-marketing .featured-games-section::before { background: radial-gradient(ellipse 360px 280px at 90% 0%, #eee8fb, transparent 100%), radial-gradient(ellipse 330px 280px at 5% 100%, #fff0f5, transparent 100%), #f5f1fa; }
+  :root:not([data-theme]) .app-marketing .landing-how::before { background: radial-gradient(ellipse 350px 270px at 90% 0%, #fff0f5, transparent 100%), radial-gradient(ellipse 330px 260px at 8% 100%, #eee8fb, transparent 100%), #f5f1fa; }
+  :root:not([data-theme]) .app-marketing .landing-social::before { background: radial-gradient(ellipse 380px 300px at 10% 8%, #eee8fb, transparent 100%), radial-gradient(ellipse 330px 270px at 95% 90%, #fff0f5, transparent 100%), #fbf9fe; }
+  :root:not([data-theme]) .app-marketing .landing-step { border-color: #ded5eb; background: linear-gradient(145deg, #fff, #f8f5fc); box-shadow: 0 14px 34px rgba(54, 37, 76, .09); }
+  :root:not([data-theme]) .app-marketing .step-icon { background: linear-gradient(#fbf9fe, #fbf9fe) padding-box, linear-gradient(135deg, #7880e7, #d55a94) border-box; color: #6145ae; }
+  :root:not([data-theme]) .app-marketing .landing-trust-band::before { background: radial-gradient(ellipse at 5% 50%, #fff0f5, transparent 48%), linear-gradient(110deg, #f5f1fa, #fbf9fe 54%, #f5f1fa); }
+  :root:not([data-theme]) .app-marketing .trust-profile-card, :root:not([data-theme]) .app-marketing .trust-creator-concept, :root:not([data-theme]) .app-marketing .trust-pillar-card, :root:not([data-theme]) .app-marketing .trust-rewards-card { border-color: #e1d9ec; background: #fff; box-shadow: 0 12px 32px rgba(54, 37, 76, .075); }
+  :root:not([data-theme]) .app-marketing .trust-profile-loading { border-color: #e1d9ec; background: linear-gradient(105deg, #f6f2fb, #ece5f7, #f6f2fb); }
+  :root:not([data-theme]) .app-marketing .trust-published-game, :root:not([data-theme]) .app-marketing .trust-profile-follow { border-color: #e5deef; background: #f7f3fc; }
+  :root:not([data-theme]) .app-marketing .trust-concept-avatar, :root:not([data-theme]) .app-marketing .trust-studio-icon, :root:not([data-theme]) .app-marketing .trust-pillar-icon { border-color: #e4dcf1; background: #f0eafa; }
+  :root:not([data-theme]) .app-marketing .trust-rewards-card { background: radial-gradient(ellipse at 50% 0%, #fff4e4, transparent 55%), #fff; }
+  :root:not([data-theme]) .app-marketing .faq-help-link { border-color: #e1d8ed; background: linear-gradient(110deg, #f1ebfa, #fff); }
+  :root:not([data-theme]) .app-marketing .faq-board { border-color: #dfd6eb; background: linear-gradient(145deg, #fff, #f8f5fc); box-shadow: 0 18px 42px rgba(54, 37, 76, .09); }
+  :root:not([data-theme]) .app-marketing .faq-board-head { border-color: #e6e0ee; }
+  :root:not([data-theme]) .app-marketing .faq-item { border-color: #e8e1ef; background: #fff; }
+  :root:not([data-theme]) .app-marketing .faq-item:hover, :root:not([data-theme]) .app-marketing .faq-item[open] { border-color: #d3c6e5; background: #f8f5fc; }
+  :root:not([data-theme]) .app-marketing .faq-item summary:hover .faq-question { color: #a82959; }
+  :root:not([data-theme]) .app-marketing .faq-toggle { border-color: #e3daee; }
+  :root:not([data-theme]) .app-marketing .faq-answer a { color: #594099; }
+  :root:not([data-theme]) .app-marketing .faq-answer a:hover { color: #a82959; }
+  :root:not([data-theme]) .app-marketing .landing-final { border-color: rgba(255, 255, 255, .28); }
+  :root:not([data-theme]) .app-marketing .section-transition-layered .transition-ribbon-back { fill: rgba(104, 73, 175, .22); }
+  :root:not([data-theme]) .app-marketing .section-transition-layered .transition-ribbon-middle { fill: rgba(197, 67, 121, .16); }
+  :root:not([data-theme]) .app-marketing .section-transition-layered .transition-ribbon-front { fill: rgba(104, 73, 175, .12); }
+  :root:not([data-theme]) .app-marketing .section-transition-asymmetric .transition-ribbon-back { fill: rgba(104, 73, 175, .2); }
+  :root:not([data-theme]) .app-marketing .section-transition-asymmetric .transition-ribbon-middle { fill: rgba(197, 67, 121, .15); }
+  :root:not([data-theme]) .app-marketing .section-transition-asymmetric .transition-ribbon-front { fill: rgba(104, 73, 175, .12); }
+  :root:not([data-theme]) .app-marketing .section-transition-ribbon .transition-ribbon-back { fill: rgba(197, 67, 121, .18); }
+  :root:not([data-theme]) .app-marketing .section-transition-ribbon .transition-ribbon-middle { fill: rgba(104, 73, 175, .17); }
+  :root:not([data-theme]) .app-marketing .section-transition-ribbon .transition-ribbon-front { fill: rgba(197, 67, 121, .12); }
+  :root:not([data-theme]) .app-marketing .section-transition-flow .transition-ribbon-back { fill: rgba(43, 132, 143, .2); }
+  :root:not([data-theme]) .app-marketing .section-transition-flow .transition-ribbon-middle { fill: rgba(104, 73, 175, .18); }
+  :root:not([data-theme]) .app-marketing .section-transition-flow .transition-ribbon-front { fill: rgba(197, 67, 121, .14); }
+  :root:not([data-theme]) .app-marketing .section-transition-arc .transition-ribbon-back { fill: rgba(197, 67, 121, .18); }
+  :root:not([data-theme]) .app-marketing .section-transition-arc .transition-ribbon-middle { fill: rgba(104, 73, 175, .17); }
+  :root:not([data-theme]) .app-marketing .section-transition-arc .transition-ribbon-front { fill: rgba(83, 106, 181, .12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-marketing .landing-step { transition: none; }
+  .app-marketing .landing-step:hover { transform: none; }
+}
