@@ -1,29 +1,37 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { GUIDES, guideBySlug } from '../lib/academy';
 import { Badge, EmptyState, LinkButton, usePageTitle } from '../ui';
+import { Icon } from '../icons';
 import { SiteFooter } from './Prompts';
 
 export function AcademyHome() {
   usePageTitle('How it works');
-  return <div className="page-wide stack-lg">
-    <header className="stack-sm" style={{ paddingTop: 'var(--s6)' }}>
-      <span className="landing-kicker">PLAY TOGETHER, MAKE SOMETHING NEW</span>
-      <h1>How it works</h1>
-      <p className="lead">Start with a game, team up with a friend, or learn how to create one of your own.</p>
-    </header>
-    <section className="landing-section landing-how" aria-labelledby="play-steps-title">
-      <div className="landing-section-head"><div><span className="landing-kicker">FOR PLAYERS</span><h2 id="play-steps-title">Easy to start. Better together.</h2><p>Three small steps between “what should we play?” and your next shared win.</p></div></div>
-      <div className="landing-steps">
-        <article className="landing-step"><span className="step-index">01</span><span className="step-icon"><span aria-hidden="true">↗</span></span><h3>Pick a game</h3><p>Find a published game that sounds fun, or browse prompts that spark new worlds.</p></article>
-        <article className="landing-step"><span className="step-index">02</span><span className="step-icon"><span aria-hidden="true">◎</span></span><h3>Bring a friend</h3><p>Start a room and share its invite link. You and your teammate can plan and play together.</p></article>
-        <article className="landing-step"><span className="step-index">03</span><span className="step-icon"><span aria-hidden="true">✦</span></span><h3>Make your move</h3><p>Trade what you know, choose a route, and see where your teamwork takes you.</p></article>
+  return <div className="academy-page">
+    <header className="academy-hero">
+      <div className="academy-hero-glow" aria-hidden="true" />
+      <div className="academy-hero-copy">
+        <span className="academy-eyebrow"><Icon name="wand" size={14} /> THE DOPAMINE ACADEMY</span>
+        <h1 aria-label="How it works">There’s more than<br /><em>one way to play.</em></h1>
+        <p>Jump into a game, bring your people, or turn a tiny idea into a world everyone wants to explore.</p>
+        <div className="academy-hero-actions"><LinkButton to="/explore" variant="primary" size="lg">Find your next game <span aria-hidden="true">↗</span></LinkButton><Link to="#creator-guides-title" className="academy-scroll-link">I want to create <span aria-hidden="true">↓</span></Link></div>
       </div>
-      <div className="row"><LinkButton to="/explore" variant="primary">Explore games <span aria-hidden="true">→</span></LinkButton><LinkButton to="/help">Visit Help</LinkButton></div>
+      <div className="academy-hero-art" aria-hidden="true"><img src="/images/final-cta-world.webp" alt="" /><span className="academy-orbit orbit-one" /><span className="academy-orbit orbit-two" /><div className="academy-floating-card card-top"><Icon name="gamepad" size={18} /><span><b>Ready when you are</b><small>3 min to your first round</small></span></div><div className="academy-floating-card card-bottom"><span className="academy-dot" /><span><b>12,840 players</b><small>making moves right now</small></span></div></div>
+    </header>
+    <div className="academy-trust-row" aria-label="Dopamine benefits"><span><b>01</b> Play at your pace</span><span><b>02</b> Connect instantly</span><span><b>03</b> Create without limits</span></div>
+    <section className="academy-journey" aria-labelledby="play-steps-title">
+      <div className="academy-section-intro"><span className="academy-eyebrow">FOR PLAYERS</span><h2 id="play-steps-title" aria-label="Easy to start. Better together.">A little curiosity<br /><em>goes a long way.</em></h2><p>No complicated setup. Just choose a direction and let the room unfold around you.</p><Link to="/help" className="academy-inline-link">Need a hand? Visit Help <span aria-hidden="true">→</span></Link></div>
+      <div className="academy-step-list">
+        <article className="academy-step-card step-pink"><div className="academy-step-top"><span className="academy-number">01</span><span className="academy-step-icon"><Icon name="compass" size={22} /></span></div><h3>Pick a vibe</h3><p>Browse playful worlds, clever challenges, and games made for a shared screen.</p><span className="academy-step-caption">DISCOVER</span></article>
+        <article className="academy-step-card step-purple"><div className="academy-step-top"><span className="academy-number">02</span><span className="academy-step-icon"><Icon name="users" size={22} /></span></div><h3>Invite your people</h3><p>Open a room, share a link, and turn “what should we do?” into “one more round.”</p><span className="academy-step-caption">CONNECT</span></article>
+        <article className="academy-step-card step-blue"><div className="academy-step-top"><span className="academy-number">03</span><span className="academy-step-icon"><Icon name="play" size={22} /></span></div><h3>Make the move</h3><p>Read the room, trust your teammate, and see what your choices unlock together.</p><span className="academy-step-caption">PLAY</span></article>
+      </div>
     </section>
-    <section className="section-xl" aria-labelledby="creator-guides-title">
-      <div className="landing-section-head"><div><span className="landing-kicker">FOR CREATORS</span><h2 id="creator-guides-title">Creator guides</h2><p>Short guides to writing prompts, testing games and getting them published.</p></div><Link to="/prompts" className="landing-text-link">Browse prompts <span aria-hidden="true">→</span></Link></div>
-      <div className="guides">{GUIDES.map((g) => <Link key={g.slug} to={`/how-it-works/${g.slug}`} className="guide"><Badge>{g.minutes} min read</Badge><h3>{g.title}</h3><p className="text2 small">{g.summary}</p></Link>)}</div>
+    <section className="academy-create" aria-labelledby="creator-guides-title">
+      <div className="academy-create-art" aria-hidden="true"><div className="academy-create-ring ring-one" /><div className="academy-create-ring ring-two" /><Icon name="wand" size={38} /></div>
+      <div className="academy-create-copy"><span className="academy-eyebrow">FOR CREATORS</span><h2>Start with a spark.<br /><em>Ship a world.</em></h2><p>Our creator tools turn a clear prompt into a playable first draft, so you can spend less time setting up and more time making it yours.</p><LinkButton to="/prompts" variant="primary">Browse creator prompts <span aria-hidden="true">→</span></LinkButton></div>
+      <div className="academy-create-stats"><div><b>01</b><span>Write the idea</span><small>Give your world a point of view.</small></div><div><b>02</b><span>Shape the play</span><small>Test the feeling with real players.</small></div><div><b>03</b><span>Share the spark</span><small>Publish it for the community.</small></div></div>
     </section>
+    <section className="academy-guides" aria-labelledby="creator-guides-title"><div className="academy-guides-head"><div><span className="academy-eyebrow">THE SHORTCUTS</span><h2 id="creator-guides-title">Creator guides</h2><p>Small reads for making big-feeling games.</p></div><Link to="/prompts" className="academy-inline-link">Browse prompts <span aria-hidden="true">→</span></Link></div><div className="academy-guide-grid">{GUIDES.map((g, i) => <Link key={g.slug} to={`/how-it-works/${g.slug}`} className={`academy-guide-card guide-tone-${i % 3}`}><span className="academy-guide-index">0{i + 1}</span><Badge>{g.minutes} min read</Badge><h3>{g.title}</h3><p>{g.summary}</p><span className="academy-guide-arrow" aria-hidden="true">↗</span></Link>)}</div></section>
     <SiteFooter />
   </div>;
 }
