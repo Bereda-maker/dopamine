@@ -249,12 +249,39 @@ export default function Landing() {
       </section>
 
       <section className="landing-section landing-faq" id="faq" aria-labelledby="faq-title">
-        <div className="landing-section-head"><div><span className="landing-kicker">GOOD TO KNOW</span><h2 id="faq-title">A few quick answers</h2></div><Link to="/help" className="landing-text-link">More help <span aria-hidden="true">→</span></Link></div>
-        <div className="faq-list">
-          <details><summary>Does it cost anything to play?</summary><p>Every round is free. Results are simulated, and no prizes are awarded.</p></details>
-          <details><summary>Can I play with a friend?</summary><p>Yes. Start a room, share the invite link, and work through the game together.</p></details>
-          <details><summary>How do I make a game?</summary><p>Explore the prompt library, then use Prompt Studio to shape an idea into a draft. Creators can playtest and submit games for review.</p></details>
-          <details><summary>Who can use Dopamine?</summary><p>Dopamine is for adults aged 18 and over.</p></details>
+        <div className="faq-layout">
+          <div className="faq-intro">
+            <span className="landing-kicker faq-kicker">GOOD TO KNOW</span>
+            <h2 id="faq-title">Curious? <em>We’ve got you.</em></h2>
+            <p>Quick, straight-up answers about playing, inviting friends, and making games.</p>
+            <div className="faq-promise"><span aria-hidden="true">✦</span><span>Clear expectations. No guesswork.</span></div>
+            <Link to="/help" className="faq-help-link">
+              <span className="faq-help-icon" aria-hidden="true">?</span>
+              <span className="faq-help-copy"><strong>Still curious?</strong><small>Visit the Help Center</small></span>
+              <span className="faq-help-arrow" aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className="faq-board">
+            <div className="faq-board-head"><span>THE SHORT VERSION</span><span>04 QUESTIONS</span></div>
+            <div className="faq-list">
+              <details className="faq-item" open>
+                <summary><span className="faq-number" aria-hidden="true">01</span><span className="faq-summary-copy"><span className="faq-category">PLAY</span><span className="faq-question">Does it cost anything to play?</span></span><span className="faq-toggle" aria-hidden="true" /></summary>
+                <div className="faq-answer"><p>Every round is free. Results are simulated, and no real prizes or cash-outs are available. <Link to="/help#eligibility">Read the eligibility details <span aria-hidden="true">→</span></Link></p></div>
+              </details>
+              <details className="faq-item">
+                <summary><span className="faq-number" aria-hidden="true">02</span><span className="faq-summary-copy"><span className="faq-category">WITH FRIENDS</span><span className="faq-question">Can I play with a friend?</span></span><span className="faq-toggle" aria-hidden="true" /></summary>
+                <div className="faq-answer"><p>Yes. Start a room, share the invite link, and work through the game together. <Link to="/explore">Find a game to play <span aria-hidden="true">→</span></Link></p></div>
+              </details>
+              <details className="faq-item">
+                <summary><span className="faq-number" aria-hidden="true">03</span><span className="faq-summary-copy"><span className="faq-category">CREATOR TOOLS</span><span className="faq-question">How do I make a game?</span></span><span className="faq-toggle" aria-hidden="true" /></summary>
+                <div className="faq-answer"><p>Explore the prompt library, then use Prompt Studio to shape an idea into a draft. Playtest it, submit it for review, and publish if approved.</p></div>
+              </details>
+              <details className="faq-item">
+                <summary><span className="faq-number" aria-hidden="true">04</span><span className="faq-summary-copy"><span className="faq-category">AGE &amp; ACCESS</span><span className="faq-question">Who can use Dopamine?</span></span><span className="faq-toggle" aria-hidden="true" /></summary>
+                <div className="faq-answer"><p>Dopamine is for adults aged 18 and over. See the Help Center for eligibility details and restrictions. <Link to="/help#eligibility">Check eligibility <span aria-hidden="true">→</span></Link></p></div>
+              </details>
+            </div>
+          </div>
         </div>
       </section>
 

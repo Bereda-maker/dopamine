@@ -146,6 +146,25 @@ describe('creator ecosystem and rewards trust band', () => {
   });
 });
 
+describe('landing FAQ', () => {
+  it('shows clear, categorized answers in accessible native accordions', () => {
+    mockFetch(() => ({ body: { total: 0, games: [], hasMore: false, templates: [] } }));
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.getByRole('heading', { level: 2, name: 'Curious? We’ve got you.' })).toBeInTheDocument();
+    expect(screen.getByText('THE SHORT VERSION')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Visit the Help Center/ })).toHaveAttribute('href', '/help');
+    const items = document.querySelectorAll<HTMLDetailsElement>('.faq-item');
+    expect(items).toHaveLength(4);
+    expect(items[0]!.open).toBe(true);
+    expect([...document.querySelectorAll('.faq-category')].map((item) => item.textContent)).toEqual([
+      'PLAY', 'WITH FRIENDS', 'CREATOR TOOLS', 'AGE & ACCESS',
+    ]);
+    expect(items[0]!).toHaveTextContent('Every round is free. Results are simulated, and no real prizes or cash-outs are available.');
+    expect(screen.getByRole('link', { name: /Read the eligibility details/ })).toHaveAttribute('href', '/help#eligibility');
+    expect(screen.getByText(/Playtest it, submit it for review, and publish if approved/)).toBeInTheDocument();
+  });
+});
+
 describe('prompt composer', () => {
   it('every guided combination produces a prompt that passes validation', () => {
     for (const setting of GUIDE.SETTINGS) for (const tone of GUIDE.TONES) for (const obstacle of GUIDE.OBSTACLES) for (const goal of GUIDE.GOALS) {
