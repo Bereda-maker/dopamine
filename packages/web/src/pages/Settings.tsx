@@ -3,17 +3,48 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { del, get, patch, post, useAsync } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { Async, Button, ConfirmDialog, Field, Notice, Tabs, Toggle, ago, useAction, usePageTitle, useToast } from '../ui';
+import { Icon } from '../icons';
 
 const TABS = [['account', 'Account'], ['profile', 'Profile'], ['notifications', 'Notifications'], ['privacy', 'Privacy'], ['accessibility', 'Accessibility'], ['safety', 'Safety'], ['legal', 'Legal']] as const;
 type Tab = (typeof TABS)[number][0];
+const TAB_META: Record<Tab, { icon: string; eyebrow: string; description: string }> = {
+  account: { icon: 'user', eyebrow: 'Your account', description: 'Keep your sign-in details, password, sessions, and account controls in one place.' },
+  profile: { icon: 'sparkles', eyebrow: 'Your presence', description: 'Shape how you show up to friends and other players across Dopamine.' },
+  notifications: { icon: 'bell', eyebrow: 'Stay in the loop', description: 'Choose which moments deserve your attention and which can wait.' },
+  privacy: { icon: 'shield', eyebrow: 'Your boundaries', description: 'Decide who can discover you, invite you, and see your activity.' },
+  accessibility: { icon: 'sun', eyebrow: 'Make it yours', description: 'Tune motion, text, sound, and theme for the way you play best.' },
+  safety: { icon: 'flag', eyebrow: 'Play with confidence', description: 'Review account status, moderation history, appeals, and safety tools.' },
+  legal: { icon: 'info', eyebrow: 'The fine print', description: 'Find the policies and community standards that keep Dopamine welcoming.' },
+};
 
 export default function Settings() {
   usePageTitle('Settings'); const [sp, setSp] = useSearchParams(); const tab = (sp.get('tab') as Tab) || 'account';
+  const meta = TAB_META[tab] ?? TAB_META.account;
   return (
-    <div className="stack" style={{ maxWidth: 720, margin: '0 auto' }}><h1>Settings</h1>
-      <Tabs label="Settings sections" value={tab} onChange={(t) => setSp({ tab: t })} tabs={TABS.map(([id, label]) => ({ id, label }))} />
-      {tab === 'account' && <Account />}{tab === 'profile' && <ProfileTab />}{tab === 'notifications' && <Notifs />}{tab === 'privacy' && <Privacy />}{tab === 'accessibility' && <Access />}{tab === 'safety' && <Safety />}
-      {tab === 'legal' && <div className="stack-sm"><Link to="/help#terms">Terms of use</Link><Link to="/help#privacy">Privacy policy</Link><Link to="/help#guidelines">Community guidelines</Link><Link to="/help#rules">Game rules</Link><Link to="/help#eligibility">Regional eligibility</Link></div>}
+    <div className="settings-page">
+      <header className="settings-heading">
+        <div><span className="eyebrow"><Icon name="settings" size={15} /> Tune your experience</span><h1>Settings</h1><p className="lead">A calmer, safer, more personal way to play.</p></div>
+        <Link to="/me" className="settings-back"><Icon name="user" size={16} /> Back to profile</Link>
+      </header>
+      <div className="settings-layout">
+        <aside className="settings-aside">
+          <div className="settings-aside-card">
+            <span className="settings-aside-icon"><Icon name="sparkles" size={20} /></span>
+            <h2>Make Dopamine feel like yours.</h2>
+            <p className="text2">Your choices sync across devices and can be changed whenever you like.</p>
+            <div className="settings-aside-links"><Link to="/me"><Icon name="user" size={16} /> View profile</Link><Link to="/help"><Icon name="info" size={16} /> Visit help center</Link></div>
+          </div>
+          <p className="small muted settings-aside-note">Need a fresh start? Account deletion is available under Account.</p>
+        </aside>
+        <main className="settings-content">
+          <div className="settings-nav"><Tabs label="Settings sections" value={tab} onChange={(t) => setSp({ tab: t })} tabs={TABS.map(([id, label]) => ({ id, label }))} /></div>
+          <div className="settings-tab-intro"><span className="settings-tab-icon"><Icon name={meta.icon} size={21} /></span><div><p className="eyebrow">{meta.eyebrow}</p><p className="text2">{meta.description}</p></div></div>
+          <div className="settings-panel">
+            {tab === 'account' && <Account />}{tab === 'profile' && <ProfileTab />}{tab === 'notifications' && <Notifs />}{tab === 'privacy' && <Privacy />}{tab === 'accessibility' && <Access />}{tab === 'safety' && <Safety />}
+            {tab === 'legal' && <div className="settings-links"><Link to="/help#terms"><Icon name="check" size={17} />Terms of use</Link><Link to="/help#privacy"><Icon name="shield" size={17} />Privacy policy</Link><Link to="/help#guidelines"><Icon name="users" size={17} />Community guidelines</Link><Link to="/help#rules"><Icon name="flag" size={17} />Game rules</Link><Link to="/help#eligibility"><Icon name="compass" size={17} />Regional eligibility</Link></div>}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
