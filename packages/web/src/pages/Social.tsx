@@ -12,15 +12,15 @@ export function Following() {
   usePageTitle('Following'); const { run } = useAction();
   const s = useAsync(() => get('/following'), []);
   return (
-    <div className="stack-lg"><h1>Following</h1>
+    <div className="following-page stack-lg">
+      <header className="following-heading"><div><span className="eyebrow"><Icon name="heart" size={15} /> Your signal</span><h1>Following</h1><p className="lead">Keep up with the creators who make you curious. Their newest games will land here first.</p></div><LinkButton to="/explore?sort=creatorFavorites" variant="primary"><Icon name="compass" size={17} />Find creators</LinkButton></header>
       <Async state={s} skeleton={<CardSkeletons />}>{(d) => d.creators.length === 0 ? (
         <EmptyState title="You are not following anyone yet" body="Follow creators to see their latest releases here and never miss a new game." action={<LinkButton to="/explore?sort=creatorFavorites" variant="primary">Find creators to follow</LinkButton>} />
       ) : (
         <>
-          <Section title="Creators you follow"><div className="grid-cards">{d.creators.map((c: any) => (
-            <div key={c.id} className="card row between nowrap"><Link to={`/c/${c.handle}`} className="row nowrap" style={{ textDecoration: 'none', color: 'var(--text)' }}><Avatar name={c.displayName} color={c.avatarColor} image={c.avatarUrl} size={44} /><span><b>{c.displayName}</b><br /><span className="small muted">{c.latest ? `Latest: ${c.latest}` : 'No games yet'}</span></span></Link>
-              <Button size="sm" onClick={async () => { await run(() => del(`/creators/${c.id}/follow`), `Unfollowed ${c.displayName}`); s.reload(); }}>Unfollow</Button></div>))}</div></Section>
-          <Section title="Latest releases">{d.latestReleases.length ? <div className="grid-cards">{d.latestReleases.map((g: GameCardData) => <GameCard key={g.id} g={g} />)}</div> : <EmptyState title="No releases yet" body="When the creators you follow publish a game, it will show up here." />}</Section>
+          <Section title="Creators you follow" to="/explore?sort=creatorFavorites"><div className="following-creators-grid">{d.creators.map((c: any) => (
+            <div key={c.id} className="following-creator-card card"><div className="following-creator-top"><Link to={`/c/${c.handle}`} className="row nowrap" style={{ textDecoration: 'none', color: 'var(--text)' }}><span className="following-avatar-ring"><Avatar name={c.displayName} color={c.avatarColor} image={c.avatarUrl} size={48} /></span><span><b>{c.displayName}</b><br /><span className="small muted">@{c.handle}</span></span></Link><Button size="sm" onClick={async () => { await run(() => del(`/creators/${c.id}/follow`), `Unfollowed ${c.displayName}`); s.reload(); }}>Following</Button></div><div className="following-creator-latest"><Icon name={c.latest ? 'sparkles' : 'gamepad'} size={15} /><span>{c.latest ? `Latest: ${c.latest}` : 'No games published yet'}</span></div></div>))}</div></Section>
+          <Section title="Latest releases"><div className="following-release-intro"><span>Fresh from your creative orbit</span><Link to="/explore?sort=newest" className="small">Browse all new games <Icon name="arrow" size={14} /></Link></div>{d.latestReleases.length ? <div className="grid-cards">{d.latestReleases.map((g: GameCardData) => <GameCard key={g.id} g={g} />)}</div> : <EmptyState title="No releases yet" body="When the creators you follow publish a game, it will show up here." />}</Section>
         </>
       )}</Async>
     </div>
