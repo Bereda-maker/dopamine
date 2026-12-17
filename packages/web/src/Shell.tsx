@@ -94,7 +94,7 @@ export function PlayerShell() {
   const isLanding = !me && pathname === '/';
   return <div className={`app ${isLanding ? 'app-marketing' : ''}`}>
     <a href="#main" className="skip">Skip to content</a>
-    <AnnouncementBar />
+    {!me && <AnnouncementBar />}
     <SiteHeader />
     <main id="main" className="shell-main" tabIndex={-1}><Outlet /></main>
     {me && <nav className="bottom-nav" aria-label="Primary">
@@ -111,7 +111,7 @@ export function AreaShell({ area, links }: { area: 'Creator studio' | 'Admin'; l
   const isAdmin = area === 'Admin';
   return <div className="app">
     <a href="#main" className="skip">Skip to content</a>
-    <AnnouncementBar />
+    {!me && <AnnouncementBar />}
     <SiteHeader />
     <main id="main" className="shell-main" tabIndex={-1} style={{ paddingBottom: 64 }}>
       <section className={`workspace-banner ${isAdmin ? 'workspace-banner-admin' : 'workspace-banner-creator'}`}>
