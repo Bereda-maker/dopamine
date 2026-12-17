@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkPrompt, TEMPLATES } from '@dopamine/core';
 import { AuthProvider } from '../src/lib/auth';
 import { KineticHeadline, Marquee } from '../src/motion';
-import PromptsHome, { PromptCard, TemplateDialog } from '../src/pages/Prompts';
+import PromptsHome, { PromptCard, SiteFooter, TemplateDialog } from '../src/pages/Prompts';
 import Landing from '../src/pages/Landing';
 import { AcademyGuide, AcademyHome, AcademyRedirect } from '../src/pages/Academy';
 import Contact from '../src/pages/Contact';
@@ -121,7 +121,7 @@ describe('creator ecosystem and rewards trust band', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Know what’s at stake.' })).toBeInTheDocument();
     expect(trust).toHaveTextContent('Every round is free. Results are simulated. No real prizes are awarded.');
     expect(screen.getByRole('link', { name: 'Learn more' })).toHaveAttribute('href', '/help#eligibility');
-    expect(screen.getByRole('link', { name: 'Responsible play' })).toHaveAttribute('href', '/help#safety');
+    expect(screen.getAllByRole('link', { name: 'Responsible play' }).map((link) => link.getAttribute('href'))).toEqual(['/help#safety', '/help#safety']);
     expect(trust?.textContent).not.toMatch(/cash[- ]?out|guaranteed win|eligible earnings|real prize experiences/i);
   });
 
@@ -179,6 +179,20 @@ describe('landing final call to action', () => {
     expect(section).toHaveTextContent('Free to play');
     expect(section).toHaveTextContent('Better together');
     expect(section).toHaveTextContent('Creator-made games');
+  });
+});
+
+describe('shared site footer', () => {
+  it('organizes real destinations and highlights discovery, creator access, and transparent play', () => {
+    render(<MemoryRouter><SiteFooter /></MemoryRouter>);
+    expect(screen.getByRole('contentinfo')).toHaveClass('site-footer');
+    for (const group of ['Explore', 'Create', 'Help and support', 'Policies']) {
+      expect(screen.getByRole('navigation', { name: group })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: /Browse games/ })).toHaveAttribute('href', '/explore');
+    expect(screen.getByRole('link', { name: /Become a creator/ })).toHaveAttribute('href', '/creator/apply');
+    expect(screen.getByRole('link', { name: /Responsible play/ })).toHaveAttribute('href', '/help#safety');
+    expect(screen.getByText(/Every round is free\. Results are simulated\. No prizes or cash-outs\./)).toBeInTheDocument();
   });
 });
 

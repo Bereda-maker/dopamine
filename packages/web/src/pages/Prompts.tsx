@@ -93,9 +93,57 @@ export function PromptGallery({ templates, onOpen, selectedId }: { templates: Tp
 
 export function SiteFooter() {
   return (
-    <footer className="footer2"><div className="row between"><Logo />
-      <nav aria-label="Footer"><Link to="/explore">Games</Link><Link to="/prompts">Prompts</Link><Link to="/how-it-works">How it works</Link><Link to="/help">Help</Link><Link to="/contact">Contact</Link><Link to="/about">About</Link><Link to="/help#terms">Terms of use (draft)</Link><Link to="/help#privacy">Privacy policy (draft)</Link><Link to="/help#cookies">Cookies</Link></nav></div>
-      <p>© 2026 Dopamine. For adults aged 18 and over. Every round is free and results are simulated. No prizes are awarded.</p></footer>
+    <footer className="footer2 site-footer">
+      <div className="footer-upper">
+        <div className="footer-brand-block">
+          <Logo />
+          <p>Discover original games. Bring your people. Make a story.</p>
+          <div className="footer-brand-badges">
+            <span><Icon name="gamepad" size={15} /> Made for shared play</span>
+            <span><Icon name="shield" size={15} /> 18+ · adults only</span>
+          </div>
+        </div>
+        <div className="footer-discovery-card">
+          <span className="footer-card-kicker"><i aria-hidden="true" /> YOUR NEXT GAME NIGHT</span>
+          <strong>Find a world worth sharing.</strong>
+          <p>Pick an original game and invite a friend into the story.</p>
+          <Link to="/explore" className="footer-discovery-link">Explore games <span aria-hidden="true">→</span></Link>
+          <span className="footer-card-sparkle" aria-hidden="true">✦</span>
+        </div>
+      </div>
+
+      <div className="footer-link-groups">
+        <nav className="footer-link-group" aria-label="Explore">
+          <h3>Explore</h3>
+          <Link to="/explore">Browse games</Link>
+          <Link to="/how-it-works">How it works</Link>
+          <Link to="/prompts">Game prompts</Link>
+        </nav>
+        <nav className="footer-link-group" aria-label="Create">
+          <h3>Create</h3>
+          <Link to="/creator/apply">Become a creator</Link>
+          <Link to="/creator/studio">Prompt Studio</Link>
+          <Link to="/about">About Dopamine</Link>
+        </nav>
+        <nav className="footer-link-group" aria-label="Help and support">
+          <h3>Help &amp; support</h3>
+          <Link to="/help">Help Center</Link>
+          <Link to="/contact">Contact us</Link>
+          <Link to="/help#safety">Responsible play</Link>
+        </nav>
+        <nav className="footer-link-group" aria-label="Policies">
+          <h3>Policies</h3>
+          <Link to="/help#eligibility">Eligibility</Link>
+          <Link to="/help#terms">Terms of use (draft)</Link>
+          <Link to="/help#privacy">Privacy policy (draft)</Link>
+        </nav>
+      </div>
+
+      <div className="footer-bottom">
+        <p>© 2026 Dopamine · For adults aged 18 and over.</p>
+        <p className="footer-play-note"><Icon name="info" size={15} /> Every round is free. Results are simulated. No prizes or cash-outs.</p>
+      </div>
+    </footer>
   );
 }
 
