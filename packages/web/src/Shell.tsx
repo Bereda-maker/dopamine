@@ -98,7 +98,7 @@ export function PlayerShell() {
     <SiteHeader />
     <main id="main" className="shell-main" tabIndex={-1}><Outlet /></main>
     {me && <nav className="bottom-nav" aria-label="Primary">
-      {[{ to: '/', label: 'Home', icon: 'home', end: true }, { to: '/following', label: 'Following', icon: 'heart' }, { to: '/activity', label: 'Activity', icon: 'bell' }, { to: '/me', label: 'Profile', icon: 'user' }].map((n) => (
+      {[{ to: '/', label: 'Home', icon: 'home', end: true }, { to: '/following', label: 'Following', icon: 'heart' }, { to: '/explore', label: 'Explore', icon: 'compass' }, { to: '/activity', label: 'Activity', icon: 'bell' }, { to: '/me', label: 'Profile', icon: 'user' }].map((n) => (
         <NavLink key={n.to} to={n.to} end={n.end}><Icon name={n.icon} />{n.label}{n.to === '/activity' && me.unreadNotifications > 0 && <span className="dot" aria-hidden>{me.unreadNotifications > 9 ? '9+' : me.unreadNotifications}</span>}</NavLink>
       ))}
     </nav>}

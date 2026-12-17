@@ -30,10 +30,10 @@ export default function Home() {
   const d = s.data!; const f: GameCardData | null = d.featured;
   if (!f) return <EmptyState title="No games yet" body="New games are on the way. Check back soon." action={<LinkButton to="/explore">Explore</LinkButton>} />;
   return (
-    <div className="stack-lg">
+    <div className="stack-lg home-page">
       <section className="player-welcome">
-        <div><span className="workspace-kicker"><Icon name="sparkles" size={14} />PLAYER LOUNGE</span><h1>Ready for your next great round?</h1><p className="text2">Pick a game, invite someone you like, and make a memory together.</p></div>
-        <LinkButton to="/explore" variant="primary"><Icon name="compass" size={18} />Explore games</LinkButton>
+        <div className="player-welcome-copy"><span className="workspace-kicker"><Icon name="sparkles" size={14} />PLAYER LOUNGE</span><h1>{me ? `Welcome back, ${me.profile.displayName.split(' ')[0]}.` : 'Ready for your next great round?'}</h1><p className="text2">Pick a game, invite someone you like, and make a memory together.</p><div className="home-quick-actions"><LinkButton to="/explore" variant="primary"><Icon name="compass" size={18} />Explore games</LinkButton>{me && <Link to="/following" className="home-secondary-action"><Icon name="heart" size={16} />See what friends follow</Link>}</div></div>
+        <div className="player-welcome-orbit" aria-hidden><span><Icon name="gamepad" size={23} /></span><i /><i /><small>Find your next<br />favorite</small></div>
       </section>
       <section className="hero" aria-label="Featured game">
         <Cover slug={f.slug} hue={f.accentHue} />
