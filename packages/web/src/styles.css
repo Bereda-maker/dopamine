@@ -2105,3 +2105,45 @@ svg.pv { width: 100%; height: 100%; display: block; }
   .home-secondary-action { padding-inline: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-page > section, .home-page > .notice { animation: none; } }
+
+
+/* ===== Activity refresh ===== */
+.activity-page { max-width: 900px; margin: 0 auto; display: grid; gap: var(--s5); padding-block: var(--s3) var(--s7); }
+.activity-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--s5); }
+.activity-heading h1 { margin-top: 12px; font-size: clamp(2.3rem, 5vw, 3.7rem); letter-spacing: -.05em; }
+.activity-heading .lead { margin-top: 8px; max-width: 54ch; color: var(--text-2); }
+.activity-heading .eyebrow { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 32%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+.activity-settings-link { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-2); background: var(--surface); text-decoration: none; font-size: .86rem; font-weight: 700; white-space: nowrap; }
+.activity-settings-link:hover { color: var(--text); background: var(--card); }
+.activity-overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--border); }
+.activity-overview > div { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 16px 18px; background: var(--surface); }
+.activity-overview-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; color: var(--secondary); background: color-mix(in srgb, var(--secondary) 13%, transparent); }
+.activity-overview > div:first-child .activity-overview-icon { color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.activity-overview span:last-child { display: grid; gap: 1px; } .activity-overview b { font: 800 1.4rem var(--font-display); } .activity-overview small { color: var(--muted); font-size: .75rem; }
+.activity-panel { min-width: 0; padding: clamp(16px, 3vw, 28px); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 18px 50px color-mix(in srgb, var(--bg) 20%, transparent); }
+.activity-panel .tabs { margin-inline: calc(clamp(16px, 3vw, 28px) * -1); padding-inline: clamp(16px, 3vw, 28px); }
+.activity-item { width: 100%; min-height: 78px; border-color: var(--border); transition: transform .16s, background .16s, border-color .16s; }
+.activity-item:hover { transform: translateY(-2px); background: var(--card-hover); border-color: var(--muted); }
+.activity-item.is-new { border-color: color-mix(in srgb, var(--primary) 68%, var(--border)); background: linear-gradient(100deg, color-mix(in srgb, var(--primary) 9%, var(--card)), var(--card)); }
+.activity-item-main { display: flex; align-items: center; gap: 12px; min-width: 0; } .activity-item-main > span:last-child { min-width: 0; } .activity-item-main b { overflow-wrap: anywhere; }
+.activity-item-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, var(--surface)); }
+.activity-item .badge { flex: none; }
+.activity-invitation { min-height: 82px; }
+.activity-add-friend { position: relative; gap: 0; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+.activity-add-friend > svg { margin-left: 12px; color: var(--muted); flex: none; }
+.activity-add-friend .input { min-height: 42px; border: 0; background: transparent; box-shadow: none; }
+.activity-add-friend .input:focus-visible { outline: none; } .activity-add-friend:focus-within { border-color: var(--secondary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--secondary) 18%, transparent); }
+.activity-add-friend .btn { min-height: 42px; }
+@media (max-width: 680px) {
+  .activity-page { gap: var(--s4); padding-top: 0; }
+  .activity-heading { align-items: start; flex-direction: column; gap: var(--s3); }
+  .activity-settings-link { align-self: flex-start; }
+  .activity-overview > div { min-height: 76px; padding: 12px 10px; gap: 8px; }
+  .activity-overview-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .activity-overview b { font-size: 1.15rem; } .activity-overview small { font-size: .66rem; }
+  .activity-panel { padding: 14px; border-radius: var(--r-md); }
+  .activity-panel .tabs { margin-inline: -14px; padding-inline: 14px; }
+  .activity-item, .activity-invitation { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .activity-item .badge { margin-left: 50px; } .activity-invitation > .row { width: 100%; margin-left: 50px; }
+  .activity-add-friend .btn { padding-inline: 13px; }
+}

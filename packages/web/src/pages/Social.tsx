@@ -34,23 +34,24 @@ export function Activity() {
   const [uname, setUname] = useState(''); const [blockU, setBlockU] = useState<any>(null);
   const open = async (x: any) => { if (!x.read) { await post(`/notifications/${x.id}/read`).catch(() => {}); n.reload(); void refresh(); } if (x.data?.code) nav(`/join/${x.data.code}`); else if (x.data?.gameSlug) nav(`/g/${x.data.gameSlug}`); else if (x.type === 'FRIEND_REQUEST') setTab('f'); else if (x.type === 'MODERATION') nav('/settings?tab=safety'); };
   return (
-    <div className="stack" style={{ maxWidth: 760, margin: '0 auto' }}>
-      <div className="row between"><h1>Activity</h1><Link to="/settings?tab=notifications" className="small">Notification settings</Link></div>
-      <Tabs label="Activity" value={tab} onChange={setTab} tabs={[{ id: 'n', label: `Notifications${n.data?.unread ? ` (${n.data.unread})` : ''}` }, { id: 'i', label: `Invitations${inv.data?.invitations.length ? ` (${inv.data.invitations.length})` : ''}` }, { id: 'f', label: 'Friends' }]} />
+    <div className="activity-page">
+      <header className="activity-heading"><div><span className="eyebrow"><Icon name="bell" size={15} /> Your social space</span><h1>Activity</h1><p className="lead">Stay close to the people, games, and moments that make Dopamine feel alive.</p></div><Link to="/settings?tab=notifications" className="activity-settings-link"><Icon name="settings" size={16} /> Notification settings</Link></header>
+      <div className="activity-overview"><div><span className="activity-overview-icon"><Icon name="bell" size={18} /></span><span><b>{n.data?.unread ?? 0}</b><small>unread updates</small></span></div><div><span className="activity-overview-icon"><Icon name="gamepad" size={18} /></span><span><b>{inv.data?.invitations.length ?? 0}</b><small>room invitations</small></span></div><div><span className="activity-overview-icon"><Icon name="users" size={18} /></span><span><b>{fr.data?.friends.length ?? 0}</b><small>friends</small></span></div></div>
+      <div className="activity-panel"><Tabs label="Activity" value={tab} onChange={setTab} tabs={[{ id: 'n', label: `Notifications${n.data?.unread ? ` (${n.data.unread})` : ''}` }, { id: 'i', label: `Invitations${inv.data?.invitations.length ? ` (${inv.data.invitations.length})` : ''}` }, { id: 'f', label: 'Friends' }]} />
       {tab === 'n' && <Async state={n} skeleton={<CardSkeletons n={3} />}>{(d) => d.notifications.length === 0 ? <EmptyState title="Nothing new" body="Invitations, creator releases and account notices will appear here." /> : (
         <div className="stack-sm"><div className="row" style={{ justifyContent: 'flex-end' }}><Button size="sm" disabled={!d.unread} onClick={async () => { await run(() => post('/notifications/read-all')); n.reload(); void refresh(); }}>Mark all as read</Button></div>
           {d.notifications.map((x: any) => (
-            <button key={x.id} className="card row between nowrap" style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit', font: 'inherit', borderColor: x.read ? undefined : 'var(--primary)' }} onClick={() => open(x)}>
-              <span><b>{x.title}</b>{x.body && <><br /><span className="small text2">{x.body}</span></>}<br /><span className="tiny muted">{ago(x.createdAt)}</span></span>
+            <button key={x.id} className={`activity-item card row between nowrap ${x.read ? '' : 'is-new'}`} onClick={() => open(x)}>
+              <span className="activity-item-main"><span className="activity-item-icon"><Icon name={x.type === 'FRIEND_REQUEST' ? 'users' : x.type === 'MODERATION' ? 'shield' : x.data?.code ? 'gamepad' : 'bell'} size={18} /></span><span><b>{x.title}</b>{x.body && <><br /><span className="small text2">{x.body}</span></>}<br /><span className="tiny muted">{ago(x.createdAt)}</span></span></span>
               {!x.read && <Badge tone="brand">New</Badge>}
             </button>))}</div>)}</Async>}
       {tab === 'i' && <Async state={inv} skeleton={<CardSkeletons n={2} />}>{(d) => d.invitations.length === 0 ? <EmptyState title="No invitations" body="When a friend invites you to a room, you can join from here." /> : (
-        <div className="stack-sm">{d.invitations.map((i: any) => <div key={i.id} className="card row between"><span><b>{i.from.displayName}</b> invited you to <b>{i.gameTitle}</b><br /><span className="tiny muted">{ago(i.createdAt)}</span></span>
+        <div className="stack-sm">{d.invitations.map((i: any) => <div key={i.id} className="activity-invitation card row between"><span className="activity-item-main"><span className="activity-item-icon"><Icon name="gamepad" size={18} /></span><span><b>{i.from.displayName}</b> invited you to <b>{i.gameTitle}</b><br /><span className="tiny muted">{ago(i.createdAt)}</span></span></span>
           <span className="row"><LinkButton to={`/join/${i.code}`} variant="primary" size="sm">Join</LinkButton><Button size="sm" onClick={async () => { await run(() => post(`/invitations/${i.id}/decline`)); inv.reload(); }}>Decline</Button></span></div>)}</div>)}</Async>}
       {tab === 'f' && (
         <div className="stack">
-          <form className="row nowrap" onSubmit={async (e) => { e.preventDefault(); if (!uname.trim()) return; const r = await run(() => post('/friends/request', { username: uname.trim() }), 'Friend request sent'); if (r) { setUname(''); fr.reload(); } }}>
-            <input className="input" aria-label="Add a friend by username" placeholder="Add a friend by username" value={uname} onChange={(e) => setUname(e.target.value)} maxLength={20} /><Button type="submit" variant="primary">Add</Button></form>
+          <form className="activity-add-friend row nowrap" onSubmit={async (e) => { e.preventDefault(); if (!uname.trim()) return; const r = await run(() => post('/friends/request', { username: uname.trim() }), 'Friend request sent'); if (r) { setUname(''); fr.reload(); } }}>
+            <Icon name="search" size={18} /><input className="input" aria-label="Add a friend by username" placeholder="Add a friend by username" value={uname} onChange={(e) => setUname(e.target.value)} maxLength={20} /><Button type="submit" variant="primary">Add</Button></form>
           <Async state={fr} skeleton={<CardSkeletons n={2} />}>{(d) => (
             <div className="stack">
               {d.incoming.length > 0 && <Section title="Requests">{d.incoming.map((p: any) => <div key={p.id} className="card row between"><span className="row nowrap"><Avatar name={p.displayName} color={p.avatarColor} image={p.avatarUrl} /><b>{p.displayName}</b></span><span className="row"><Button size="sm" variant="primary" onClick={async () => { await run(() => post(`/friends/${p.id}/accept`)); fr.reload(); }}>Accept</Button><Button size="sm" onClick={async () => { await run(() => del(`/friends/${p.id}`)); fr.reload(); }}>Decline</Button></span></div>)}</Section>}
@@ -60,6 +61,7 @@ export function Activity() {
         </div>
       )}
       {blockU && <ConfirmDialog title={`Block ${blockU.displayName}?`} body="They will be removed from your friends and cannot invite you or join your rooms." confirmLabel="Block" danger onConfirm={async () => { await post('/blocks', { userId: blockU.id }); fr.reload(); }} onClose={() => setBlockU(null)} />}
+      </div>
     </div>
   );
 }
