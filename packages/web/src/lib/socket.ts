@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type Conn = 'connecting' | 'connected' | 'reconnecting' | 'closed';
-export interface RoomMember { userId: string; username: string; displayName: string; avatarColor: string; isHost: boolean; ready: boolean; connection: string; lobbyStatus: string }
+export interface RoomMember { userId: string; username: string; displayName: string; avatarColor: string; avatarUrl: string | null; isHost: boolean; ready: boolean; connection: string; lobbyStatus: string }
 export interface RoomSnap {
   id: string; code: string; status: string; isTest: boolean; rolePreference: string; hostId: string; expiresAt: string; sessionId: string | null; canStart: boolean;
   game: { id: string; slug: string; title: string; minPlayers: number; maxPlayers: number; accentHue: number }; members: RoomMember[];
 }
-export interface ChatMsg { id: number; userId: string; username: string; displayName: string; avatarColor: string; body: string; createdAt: string }
+export interface ChatMsg { id: number; userId: string; username: string; displayName: string; avatarColor: string; avatarUrl: string | null; body: string; createdAt: string }
 
 /** Live connection to a room. Reconnects with backoff; the server keeps the seat during its grace period. */
 export function useRoomSocket(code: string | undefined, enabled: boolean, onEvents?: (events: any[]) => void) {

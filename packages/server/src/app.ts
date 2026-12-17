@@ -31,7 +31,7 @@ export function createApp({ db, hub, cfg, provider, limits }: AppDeps) {
   app.use('*', secureHeaders({
     contentSecurityPolicy: {
       defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ['https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:'], connectSrc: ["'self'", 'ws:', 'wss:'], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"],
+      imgSrc: ["'self'", 'data:', ...(cfg.profileImageStorage ? [new URL(cfg.profileImageStorage.url).origin] : [])], connectSrc: ["'self'", 'ws:', 'wss:'], frameAncestors: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"],
     },
   }));
 

@@ -5,6 +5,7 @@ import { createSession, hashPassword, SESSION_COOKIE, SESSION_DAYS, verifyPasswo
 import type { Config } from '../config.js';
 import type { Db } from '../db.js';
 import { ApiError, audit, DEFAULT_SETTINGS, need, needActive, parseBody, type Env } from '../lib.js';
+import { uploadProfileImage } from '../profile-images.js';
 
 const username = z.string().regex(/^[a-zA-Z0-9_]{3,20}$/, '3-20 letters, numbers or underscores');
 const password = z.string().min(10, 'Use at least 10 characters').max(128);
@@ -18,14 +19,14 @@ const settingsPatch = z.object({
 
 export async function loadMe(db: Db, userId: string) {
   const u = (await db.query(
-    `SELECT u.id, u.email, u.username, u.status, u.created_at, p.display_name, p.bio, p.avatar_color, p.profile_visibility, p.activity_visibility, s.settings
+    `SELECT u.id, u.email, u.username, u.status, u.created_at, p.display_name, p.bio, p.avatar_color, p.avatar_url, p.profile_visibility, p.activity_visibility, s.settings
      FROM users u JOIN user_profiles p ON p.user_id = u.id LEFT JOIN user_settings s ON s.user_id = u.id WHERE u.id = $1`, [userId])).rows[0];
   const roles = (await db.query<{ role: string }>('SELECT role FROM user_roles WHERE user_id = $1', [userId])).rows.map((r) => r.role);
   const creator = (await db.query('SELECT id, handle, display_name FROM creators WHERE user_id = $1', [userId])).rows[0] ?? null;
   const unread = (await db.query<{ n: number }>('SELECT count(*)::int AS n FROM notifications WHERE user_id = $1 AND read_at IS NULL', [userId])).rows[0]!.n;
   return {
     id: u.id, email: u.email, username: u.username, status: u.status, createdAt: u.created_at,
-    profile: { displayName: u.display_name, bio: u.bio, avatarColor: u.avatar_color, profileVisibility: u.profile_visibility, activityVisibility: u.activity_visibility },
+    profile: { displayName: u.display_name, bio: u.bio, avatarColor: u.avatar_color, avatarUrl: u.avatar_url, profileVisibility: u.profile_visibility, activityVisibility: u.activity_visibility },
     settings: merge(DEFAULT_SETTINGS, u.settings ?? {}), roles, creator, unreadNotifications: unread,
   };
 }
@@ -94,6 +95,16 @@ export function authRoutes(db: Db, cfg: Config) {
        profile_visibility = COALESCE($5, profile_visibility), activity_visibility = COALESCE($6, activity_visibility) WHERE user_id = $1`,
       [u.id, b.displayName ?? null, b.bio ?? null, b.avatarColor ?? null, b.profileVisibility ?? null, b.activityVisibility ?? null]);
     return c.json({ me: await loadMe(db, u.id) });
+  });
+
+  app.post('/me/profile/avatar', async (c) => {
+    const u = needActive(c);
+    const body = await c.req.parseBody();
+    const file = body.file;
+    if (!(file instanceof File)) throw new ApiError(400, 'IMAGE_REQUIRED', 'Choose a profile photo to upload.');
+    const uploaded = await uploadProfileImage(cfg.profileImageStorage ?? { bucket: 'profile-images' }, u.id, file);
+    await db.query('UPDATE user_profiles SET avatar_url=$2 WHERE user_id=$1', [u.id, uploaded.url]);
+    return c.json({ avatarUrl: uploaded.url, me: await loadMe(db, u.id) });
   });
 
   app.patch('/me/settings', async (c) => {

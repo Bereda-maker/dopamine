@@ -70,7 +70,7 @@ function Lobby({ room, me, conn, link, chat, onLeft }: { room: RoomSnap; me: str
             <ul className="stack-sm" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {seats.map((m, i) => m ? (
                 <li key={m.userId} className="card row between nowrap">
-                  <span className="row nowrap"><Avatar name={m.displayName} color={m.avatarColor} /><span><b>{m.displayName}</b> {m.userId === me && <span className="muted">(you)</span>}<br /><span className="small muted">@{m.username}</span></span></span>
+                  <span className="row nowrap"><Avatar name={m.displayName} color={m.avatarColor} image={m.avatarUrl} /><span><b>{m.displayName}</b> {m.userId === me && <span className="muted">(you)</span>}<br /><span className="small muted">@{m.username}</span></span></span>
                   <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
                     {m.isHost && <Badge tone="brand">Host</Badge>}
                     <span className={`pill ${m.lobbyStatus === 'READY' ? 'ok' : m.lobbyStatus === 'DISCONNECTED' ? 'bad' : 'warn'}`}>{{ READY: 'Ready', WAITING: 'Waiting', DISCONNECTED: 'Disconnected' }[m.lobbyStatus] ?? m.lobbyStatus}</span>
@@ -139,7 +139,7 @@ function Chat({ room, me, messages, setMessages }: { room: RoomSnap; me: string;
         {messages.length === 0 && <p className="small muted">No messages yet. Say hello!</p>}
         {messages.map((m) => (
           <div key={m.id} className={`msg ${m.userId === me ? 'mine' : ''}`}>
-            <Avatar name={m.displayName} color={m.avatarColor} size={30} />
+            <Avatar name={m.displayName} color={m.avatarColor} image={m.avatarUrl} size={30} />
             <div style={{ minWidth: 0 }}><div className="tiny muted">{m.userId === me ? 'You' : m.displayName} · {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
               <div className="row nowrap" style={{ alignItems: 'flex-start' }}><div className="bubble">{m.body}</div>
                 {m.userId !== me && <Menu trigger={({ toggle, open }) => <button className="icon-btn" style={{ width: 32, height: 32 }} aria-label="Message actions" aria-haspopup="menu" aria-expanded={open} onClick={toggle}>⋯</button>}>

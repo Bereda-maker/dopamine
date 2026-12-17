@@ -24,6 +24,14 @@ export const put = <T = any>(p: string, b?: unknown) => api<T>('PUT', p, b ?? {}
 export const patch = <T = any>(p: string, b?: unknown) => api<T>('PATCH', p, b ?? {});
 export const del = <T = any>(p: string, b?: unknown) => api<T>('DELETE', p, b);
 
+export async function uploadAvatar(file: File) {
+  const body = new FormData(); body.append('file', file);
+  const res = await fetch('/api/me/profile/avatar', { method: 'POST', credentials: 'same-origin', body });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiErr(res.status, json?.error?.code ?? 'ERROR', json?.error?.message ?? 'Could not upload profile photo.', json?.error?.details);
+  return json as { avatarUrl: string; me: Me };
+}
+
 export interface Async<T> { data: T | null; error: ApiErr | null; loading: boolean; reload: () => void; setData: (d: T | null) => void }
 /** Loads data and exposes loading and error states. Stale responses are ignored. */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
@@ -47,13 +55,13 @@ export const errMsg = (e: unknown) => (e instanceof ApiErr ? e.message : 'Someth
 
 export interface GameCardData {
   id: string; slug: string; title: string; tagline: string; category: string | null;
-  creator: { id: string; handle: string; displayName: string; avatarColor: string };
+  creator: { id: string; handle: string; displayName: string; avatarColor: string; avatarUrl: string | null };
   minPlayers: number; maxPlayers: number; minutes: number; accentHue: number; publishedAt: string;
   stats: { players: number; completed: number; returning: number };
 }
 export interface Me {
   id: string; email: string; username: string; status: string; roles: string[]; unreadNotifications: number;
   creator: { id: string; handle: string; display_name: string } | null;
-  profile: { displayName: string; bio: string; avatarColor: string; profileVisibility: string; activityVisibility: string };
+  profile: { displayName: string; bio: string; avatarColor: string; avatarUrl: string | null; profileVisibility: string; activityVisibility: string };
   settings: { notifications: Record<string, boolean>; privacy: { friendDiscovery: boolean; invitesFrom: string; personalizedRecommendations: boolean }; accessibility: { reducedMotion: string; sound: boolean; textSize: string; captions: boolean; theme: 'DARK' | 'LIGHT' | 'SYSTEM' } };
 }

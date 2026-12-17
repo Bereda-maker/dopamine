@@ -82,7 +82,7 @@ export function catalogRoutes(db: Db) {
       const byId = new Map(all.map((g) => [g.id, g]));
       continuePlaying = played.rows.filter((r) => byId.has(r.game_id)).map((r) => ({ game: toCard(byId.get(r.game_id)!), lastPlayedAt: r.last }));
       const fr = await db.query(
-        `SELECT r.code, r.game_id, p.display_name, u.username, p.avatar_color,
+        `SELECT r.code, r.game_id, p.display_name, u.username, p.avatar_color, p.avatar_url,
            (SELECT count(*)::int FROM room_members m WHERE m.room_id = r.id AND m.left_at IS NULL) AS members
          FROM game_rooms r JOIN users u ON u.id = r.host_id JOIN user_profiles p ON p.user_id = u.id
          JOIN friendships f ON f.status='ACCEPTED' AND ((f.user_a = $1 AND f.user_b = r.host_id) OR (f.user_b = $1 AND f.user_a = r.host_id))
@@ -90,7 +90,7 @@ export function catalogRoutes(db: Db) {
            AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker_id=$1 AND b.blocked_id=r.host_id) OR (b.blocker_id=r.host_id AND b.blocked_id=$1))
          ORDER BY r.created_at DESC LIMIT 6`, [user.id]);
       friendsPlaying = fr.rows.filter((r) => byId.has(r.game_id) && r.members < byId.get(r.game_id)!.maxPlayers).map((r) => ({
-        friend: { username: r.username, displayName: r.display_name, avatarColor: r.avatar_color }, game: toCard(byId.get(r.game_id)!), roomCode: r.code,
+        friend: { username: r.username, displayName: r.display_name, avatarColor: r.avatar_color, avatarUrl: r.avatar_url }, game: toCard(byId.get(r.game_id)!), roomCode: r.code,
       }));
       const personalize = (await db.query<{ v: boolean | null }>(`SELECT (settings->'privacy'->>'personalizedRecommendations')::boolean AS v FROM user_settings WHERE user_id=$1`, [user.id])).rows[0]?.v !== false;
       if (personalize) {
@@ -111,8 +111,8 @@ export function catalogRoutes(db: Db) {
     const slug = c.req.param('slug');
     const g = (await db.query(
       `SELECT g.id, g.slug, g.status, g.title, g.published_version_id, g.published_at, cat.name AS category, g.min_players, g.max_players, g.est_minutes, g.accent_hue,
-         cr.id AS creator_id, cr.handle, cr.display_name AS creator_name, cr.avatar_color, cr.bio AS creator_bio, cr.status AS creator_status
-       FROM games g JOIN creators cr ON cr.id = g.creator_id LEFT JOIN game_categories cat ON cat.id = g.category_id WHERE g.slug = $1`, [slug])).rows[0];
+         cr.id AS creator_id, cr.handle, cr.display_name AS creator_name, cr.avatar_color, crp.avatar_url, cr.bio AS creator_bio, cr.status AS creator_status
+       FROM games g JOIN creators cr ON cr.id = g.creator_id JOIN user_profiles crp ON crp.user_id = cr.user_id LEFT JOIN game_categories cat ON cat.id = g.category_id WHERE g.slug = $1`, [slug])).rows[0];
     if (!g) throw new ApiError(404, 'GAME_NOT_FOUND', 'We could not find that game.');
     if (g.status !== 'PUBLISHED' || g.creator_status !== 'ACTIVE') {
       throw new ApiError(410, 'GAME_UNAVAILABLE', g.status === 'SUSPENDED' ? 'This game is temporarily unavailable.' : 'This game is not available to play right now.', { status: g.status === 'SUSPENDED' ? 'SUSPENDED' : 'NOT_PUBLISHED' });
@@ -136,7 +136,7 @@ export function catalogRoutes(db: Db) {
         category: g.category, minPlayers: g.min_players, maxPlayers: g.max_players, minutes: g.est_minutes, accentHue: g.accent_hue, publishedAt: g.published_at,
         roles: [{ id: 'DRIVER', ...spec.roles.driver }, { id: 'NAVIGATOR', ...spec.roles.navigator }],
         rules: { turns: spec.rules.turns, turnSeconds: spec.rules.turnSeconds },
-        creator: { id: g.creator_id, handle: g.handle, displayName: g.creator_name, avatarColor: g.avatar_color, bio: g.creator_bio, followers },
+        creator: { id: g.creator_id, handle: g.handle, displayName: g.creator_name, avatarColor: g.avatar_color, avatarUrl: g.avatar_url, bio: g.creator_bio, followers },
         modes: [{ id: 'PRIVATE_ROOM', label: 'Play with a friend', available: true }, { id: 'SOLO', label: 'Solo', available: false }],
         conditions: {
           participationCost: 'Free. No purchase is needed to play.',

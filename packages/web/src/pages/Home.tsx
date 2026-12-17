@@ -55,7 +55,7 @@ export default function Home() {
         <Section title="Friends are playing">
           <div className="grid-cards">{d.friendsPlaying.map((x: any) => (
             <div key={x.roomCode} className="card stack-sm">
-              <div className="row nowrap"><Avatar name={x.friend.displayName} color={x.friend.avatarColor} /><div><b>{x.friend.displayName}</b><div className="small muted">is hosting {x.game.title}</div></div></div>
+              <div className="row nowrap"><Avatar name={x.friend.displayName} color={x.friend.avatarColor} image={x.friend.avatarUrl} /><div><b>{x.friend.displayName}</b><div className="small muted">is hosting {x.game.title}</div></div></div>
               <Link to={`/g/${x.game.slug}`} className="small">{x.game.title} by {x.game.creator.displayName}</Link>
               <LinkButton to={`/join/${x.roomCode}`} variant="primary" size="sm">Join their room</LinkButton>
             </div>))}</div>

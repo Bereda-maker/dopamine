@@ -12,7 +12,7 @@ const FEATURED_GAME_SAMPLES = [
 ] as const;
 
 type CreatorShowcaseResponse = {
-  creator: { handle: string; displayName: string; avatarColor: string; bio: string | null };
+  creator: { handle: string; displayName: string; avatarColor: string; avatarUrl: string | null; bio: string | null };
   games: GameCardData[];
 };
 
@@ -229,7 +229,7 @@ export default function Landing() {
                 <>
                   <span className="trust-profile-caption">FROM THE PUBLISHED CATALOG</span>
                   <div className="trust-creator-identity">
-                    <Avatar name={creator.displayName} color={creator.avatarColor} size={50} />
+                    <Avatar name={creator.displayName} color={creator.avatarColor} image={creator.avatarUrl} size={50} />
                     <div className="trust-creator-name"><strong>{creator.displayName}</strong><span>@{creator.handle}</span></div>
                   </div>
                   {creator.bio && <p className="trust-creator-bio">{creator.bio}</p>}

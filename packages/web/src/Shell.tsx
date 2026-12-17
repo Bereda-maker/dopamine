@@ -72,7 +72,7 @@ function SiteHeader() {
     </Menu></span>
     {me ? <>
       <IconButton icon="bell" label="Notifications" to="/activity" badge={unread} />
-      <Menu trigger={({ toggle, open }) => <button className="icon-btn" type="button" onClick={toggle} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}><Avatar name={me.profile.displayName} color={me.profile.avatarColor} size={36} /></button>}>
+      <Menu trigger={({ toggle, open }) => <button className="icon-btn" type="button" onClick={toggle} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}><Avatar name={me.profile.displayName} color={me.profile.avatarColor} image={me.profile.avatarUrl} size={36} /></button>}>
         {(close) => <>
           <div style={{ padding: '8px 12px' }}><b>{me.profile.displayName}</b><div className="tiny muted">@{me.username}</div></div>
           <Link to="/me" role="menuitem" onClick={close}><Icon name="user" size={18} />Profile</Link>

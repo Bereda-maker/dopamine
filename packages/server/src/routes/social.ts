@@ -34,13 +34,13 @@ export function socialRoutes(db: Db) {
 
   // ---- creators & follows ----
   app.get('/creators/:handle', async (c) => {
-    const cr = (await db.query(`SELECT id, handle, display_name, bio, portfolio_url, avatar_color, created_at FROM creators WHERE lower(handle)=lower($1) AND status='ACTIVE'`, [c.req.param('handle')])).rows[0];
+    const cr = (await db.query(`SELECT c.id, c.handle, c.display_name, c.bio, c.portfolio_url, c.avatar_color, u.avatar_url, c.created_at FROM creators c JOIN user_profiles u ON u.user_id=c.user_id WHERE lower(c.handle)=lower($1) AND c.status='ACTIVE'`, [c.req.param('handle')])).rows[0];
     if (!cr) throw new ApiError(404, 'CREATOR_NOT_FOUND', 'We could not find that creator.');
     const followers = (await db.query<{ n: number }>('SELECT count(*)::int AS n FROM follows WHERE creator_id=$1', [cr.id])).rows[0]!.n;
     const u = c.get('user');
     const following = u ? (await db.query('SELECT 1 FROM follows WHERE user_id=$1 AND creator_id=$2', [u.id, cr.id])).rows.length > 0 : false;
     const games = (await listPublished(db)).filter((g) => g.creator.id === cr.id).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()).map(toCard);
-    return c.json({ creator: { id: cr.id, handle: cr.handle, displayName: cr.display_name, bio: cr.bio, portfolioUrl: cr.portfolio_url, avatarColor: cr.avatar_color, followers, joinedAt: cr.created_at }, games, following });
+    return c.json({ creator: { id: cr.id, handle: cr.handle, displayName: cr.display_name, bio: cr.bio, portfolioUrl: cr.portfolio_url, avatarColor: cr.avatar_color, avatarUrl: cr.avatar_url, followers, joinedAt: cr.created_at }, games, following });
   });
   app.post('/creators/:id/follow', async (c) => {
     const u = needActive(c);
@@ -57,11 +57,11 @@ export function socialRoutes(db: Db) {
   });
   app.get('/following', async (c) => {
     const u = need(c);
-    const cr = (await db.query(`SELECT c.id, c.handle, c.display_name, c.avatar_color, c.bio FROM follows f JOIN creators c ON c.id=f.creator_id WHERE f.user_id=$1 AND c.status='ACTIVE' ORDER BY f.created_at DESC`, [u.id])).rows;
+    const cr = (await db.query(`SELECT c.id, c.handle, c.display_name, c.avatar_color, u.avatar_url, c.bio FROM follows f JOIN creators c ON c.id=f.creator_id JOIN user_profiles u ON u.user_id=c.user_id WHERE f.user_id=$1 AND c.status='ACTIVE' ORDER BY f.created_at DESC`, [u.id])).rows;
     const ids = new Set(cr.map((x) => x.id));
     const games = (await listPublished(db)).filter((g) => ids.has(g.creator.id)).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
     return c.json({
-      creators: cr.map((x) => ({ id: x.id, handle: x.handle, displayName: x.display_name, avatarColor: x.avatar_color, bio: x.bio, latest: games.find((g) => g.creator.id === x.id)?.title ?? null })),
+      creators: cr.map((x) => ({ id: x.id, handle: x.handle, displayName: x.display_name, avatarColor: x.avatar_color, avatarUrl: x.avatar_url, bio: x.bio, latest: games.find((g) => g.creator.id === x.id)?.title ?? null })),
       latestReleases: games.slice(0, 12).map(toCard),
     });
   });
@@ -70,21 +70,21 @@ export function socialRoutes(db: Db) {
   app.get('/players/:username', async (c) => {
     const viewer = c.get('user');
     const p = (await db.query(
-      `SELECT u.id, u.username, u.created_at, p.display_name, p.bio, p.avatar_color, p.profile_visibility, p.activity_visibility FROM users u JOIN user_profiles p ON p.user_id=u.id
+      `SELECT u.id, u.username, u.created_at, p.display_name, p.bio, p.avatar_color, p.avatar_url, p.profile_visibility, p.activity_visibility FROM users u JOIN user_profiles p ON p.user_id=u.id
        WHERE lower(u.username)=lower($1) AND u.status <> 'DELETED'`, [c.req.param('username')])).rows[0];
     if (!p) throw new ApiError(404, 'PLAYER_NOT_FOUND', 'We could not find that player.');
     const self = viewer?.id === p.id;
     const [a, b] = viewer ? canonicalPair(viewer.id, p.id) : ['', ''];
     const friend = viewer ? (await db.query(`SELECT 1 FROM friendships WHERE user_a=$1 AND user_b=$2 AND status='ACCEPTED'`, [a, b])).rows.length > 0 : false;
     const can = (v: string) => self || v === 'PUBLIC' || (v === 'FRIENDS' && friend);
-    if (!can(p.profile_visibility)) return c.json({ player: { id: p.id, username: p.username, displayName: p.display_name, avatarColor: p.avatar_color, restricted: true } });
-    const out: Record<string, unknown> = { id: p.id, username: p.username, displayName: p.display_name, bio: p.bio, avatarColor: p.avatar_color, joinedAt: p.created_at, restricted: false, self, friend };
+    if (!can(p.profile_visibility)) return c.json({ player: { id: p.id, username: p.username, displayName: p.display_name, avatarColor: p.avatar_color, avatarUrl: p.avatar_url, restricted: true } });
+    const out: Record<string, unknown> = { id: p.id, username: p.username, displayName: p.display_name, bio: p.bio, avatarColor: p.avatar_color, avatarUrl: p.avatar_url, joinedAt: p.created_at, restricted: false, self, friend };
     if (can(p.activity_visibility)) {
       const pub = new Map((await listPublished(db)).map((g) => [g.id, g]));
       const recent = (await db.query<{ game_id: string; last: Date }>(
         `SELECT s.game_id, max(s.started_at) AS last FROM game_sessions s JOIN game_players gp ON gp.session_id=s.id WHERE gp.user_id=$1 AND NOT s.is_test GROUP BY s.game_id ORDER BY last DESC LIMIT 6`, [p.id])).rows;
       const favs = (await db.query<{ game_id: string }>(`SELECT game_id FROM favorites WHERE user_id=$1 AND kind='FAVORITE' ORDER BY created_at DESC LIMIT 6`, [p.id])).rows;
-      const followed = (await db.query(`SELECT c.handle, c.display_name, c.avatar_color FROM follows f JOIN creators c ON c.id=f.creator_id WHERE f.user_id=$1 ORDER BY f.created_at DESC LIMIT 8`, [p.id])).rows;
+      const followed = (await db.query(`SELECT c.handle, c.display_name, c.avatar_color, up.avatar_url FROM follows f JOIN creators c ON c.id=f.creator_id JOIN user_profiles up ON up.user_id=c.user_id WHERE f.user_id=$1 ORDER BY f.created_at DESC LIMIT 8`, [p.id])).rows;
       const st = (await db.query(
         `SELECT count(*) FILTER (WHERE s.status='COMPLETED')::int AS completed, count(*) FILTER (WHERE s.result->>'result'='WIN')::int AS wins,
            count(DISTINCT gp.role)::int AS roles, count(*) FILTER (WHERE gp.is_host AND EXISTS (SELECT 1 FROM game_players o WHERE o.session_id=s.id AND NOT o.is_host) AND s.status='COMPLETED')::int AS hosted
@@ -92,7 +92,7 @@ export function socialRoutes(db: Db) {
       out.activity = {
         recentlyPlayed: recent.filter((r) => pub.has(r.game_id)).map((r) => ({ game: toCard(pub.get(r.game_id)!), lastPlayedAt: r.last })),
         favorites: favs.filter((r) => pub.has(r.game_id)).map((r) => toCard(pub.get(r.game_id)!)),
-        followedCreators: followed.map((f) => ({ handle: f.handle, displayName: f.display_name, avatarColor: f.avatar_color })),
+        followedCreators: followed.map((f) => ({ handle: f.handle, displayName: f.display_name, avatarColor: f.avatar_color, avatarUrl: f.avatar_url })),
         stats: { completedRounds: st.completed, wins: st.wins },
         achievements: [
           { id: 'first-escape', title: 'First escape', description: 'Won a round.', earned: st.wins >= 1 },
@@ -109,10 +109,10 @@ export function socialRoutes(db: Db) {
   app.get('/friends', async (c) => {
     const u = need(c);
     const r = await db.query(
-      `SELECT f.status, f.requested_by, o.id, o.username, p.display_name, p.avatar_color FROM friendships f
+      `SELECT f.status, f.requested_by, o.id, o.username, p.display_name, p.avatar_color, p.avatar_url FROM friendships f
        JOIN users o ON o.id = CASE WHEN f.user_a=$1 THEN f.user_b ELSE f.user_a END JOIN user_profiles p ON p.user_id=o.id
        WHERE (f.user_a=$1 OR f.user_b=$1) AND o.status <> 'DELETED' ORDER BY p.display_name`, [u.id]);
-    const row = (x: any) => ({ id: x.id, username: x.username, displayName: x.display_name, avatarColor: x.avatar_color });
+    const row = (x: any) => ({ id: x.id, username: x.username, displayName: x.display_name, avatarColor: x.avatar_color, avatarUrl: x.avatar_url });
     return c.json({
       friends: r.rows.filter((x) => x.status === 'ACCEPTED').map(row),
       incoming: r.rows.filter((x) => x.status === 'PENDING' && x.requested_by !== u.id).map(row),

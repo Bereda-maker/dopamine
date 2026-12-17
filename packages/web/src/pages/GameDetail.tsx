@@ -100,7 +100,7 @@ export default function GameDetail() {
             <div style={{ borderRadius: 'var(--r-lg)', overflow: 'hidden', border: '1px solid var(--border)' }}><Cover slug={g.slug} hue={g.accentHue} title={g.title} className="cover" /></div>
             <div className="stack-sm"><div className="row">{g.category && <Badge>{g.category}</Badge>}<Badge>{g.maxPlayers} players</Badge><Badge>{g.minutes} min</Badge></div>
               <h1>{g.title}</h1><p className="text2" style={{ fontSize: '1.1rem' }}>{g.tagline}</p></div>
-            <div className="row between"><Link to={`/c/${g.creator.handle}`} className="row nowrap" style={{ textDecoration: 'none', color: 'var(--text)' }}><Avatar name={g.creator.displayName} color={g.creator.avatarColor} /><span><b>{g.creator.displayName}</b><span className="small muted"> · {g.creator.followers} {g.creator.followers === 1 ? 'follower' : 'followers'}</span></span></Link>
+            <div className="row between"><Link to={`/c/${g.creator.handle}`} className="row nowrap" style={{ textDecoration: 'none', color: 'var(--text)' }}><Avatar name={g.creator.displayName} color={g.creator.avatarColor} image={g.creator.avatarUrl} /><span><b>{g.creator.displayName}</b><span className="small muted"> · {g.creator.followers} {g.creator.followers === 1 ? 'follower' : 'followers'}</span></span></Link>
               <Button size="sm" onClick={toggle(`/creators/${g.creator.id}/follow`, v.following, v.following ? 'Unfollowed' : `Following ${g.creator.displayName}`)}>{v.following ? 'Following' : 'Follow'}</Button></div>
           </header>
           <PreviewPlayer onPlay={() => void post('/events', { event: 'preview_play', gameId: g.id }).catch(() => {})} />

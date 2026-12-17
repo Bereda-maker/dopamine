@@ -46,7 +46,7 @@ function ProfileTab() {
     <div className="stack"><Field label="Display name">{(x) => <input {...x} className="input" maxLength={40} value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} />}</Field>
       <Field label="Bio" hint={`${f.bio.length}/280`}>{(x) => <textarea {...x} className="textarea" maxLength={280} value={f.bio} onChange={(e) => setF({ ...f, bio: e.target.value })} />}</Field>
       <Field label="Who can see your profile?">{(x) => <select {...x} className="select" value={f.profileVisibility} onChange={(e) => setF({ ...f, profileVisibility: e.target.value })}><option value="PUBLIC">Everyone</option><option value="FRIENDS">Friends only</option><option value="PRIVATE">Only me</option></select>}</Field>
-      <div><Button variant="primary" loading={busy} disabled={!f.displayName.trim()} onClick={() => save(f, '/me/profile')}>Save profile</Button></div><p className="small muted">Change your avatar colour from your <Link to="/me">profile page</Link>.</p></div>
+      <div><Button variant="primary" loading={busy} disabled={!f.displayName.trim()} onClick={() => save(f, '/me/profile')}>Save profile</Button></div><p className="small muted">Change your profile photo or avatar colour from your <Link to="/me">profile page</Link>.</p></div>
   );
 }
 function Notifs() {

@@ -20,7 +20,7 @@ export default function Join() {
   return (
     <div className="stack" style={{ maxWidth: 560, margin: '0 auto' }}>
       <div style={{ borderRadius: 'var(--r-lg)', overflow: 'hidden', border: '1px solid var(--border)' }}><Cover slug={inv.game.slug} hue={inv.game.accentHue} title={inv.game.title} /></div>
-      <div className="row nowrap"><Avatar name={inv.host.displayName} color={inv.host.avatarColor} size={48} /><div><b>{inv.host.displayName}</b> invited you to play</div></div>
+      <div className="row nowrap"><Avatar name={inv.host.displayName} color={inv.host.avatarColor} image={inv.host.avatarUrl} size={48} /><div><b>{inv.host.displayName}</b> invited you to play</div></div>
       <h1>{inv.game.title}</h1>
       <p className="text2">{inv.game.tagline} Made by {inv.game.creatorName}. Two players, about three minutes, free to play.</p>
       <Link to={`/g/${inv.game.slug}#rules`} className="small">Read the rules before you join</Link>

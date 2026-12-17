@@ -10,7 +10,7 @@ import { ApiError, track } from './lib.js';
 export interface Client { send(data: string): void; close(): void }
 interface Live { sessionId: string; state: GetawayState; isTest: boolean; gameId: string; persistedSeq: number }
 type HubHintMessage =
-  | { id: number; userId: string; username: string; displayName: string; avatarColor: string; body: string; createdAt: Date | string }
+  | { id: number; userId: string; username: string; displayName: string; avatarColor: string; avatarUrl: string | null; body: string; createdAt: Date | string }
   | { userId: string; reason: 'KICKED' | 'LEFT' | 'CLOSED' };
 
 const EXPIRY_MS = 2 * 60 * 60 * 1000;
@@ -155,14 +155,14 @@ export class Hub {
        FROM game_rooms r JOIN games g ON g.id = r.game_id WHERE r.id = $1`, [roomId])).rows[0];
     if (!r) return null;
     const ms = (await this.db.query(
-      `SELECT m.user_id, m.ready, m.joined_at, u.username, p.display_name, p.avatar_color FROM room_members m JOIN users u ON u.id=m.user_id JOIN user_profiles p ON p.user_id=u.id
+      `SELECT m.user_id, m.ready, m.joined_at, u.username, p.display_name, p.avatar_color, p.avatar_url FROM room_members m JOIN users u ON u.id=m.user_id JOIN user_profiles p ON p.user_id=u.id
        WHERE m.room_id=$1 AND m.left_at IS NULL ORDER BY m.joined_at`, [roomId])).rows;
     const members = await Promise.all(ms.map(async (m) => {
       const presence = (await this.db.query("SELECT 1 FROM room_presence WHERE room_id=$1 AND user_id=$2 AND last_seen > now()-interval '45 seconds' LIMIT 1", [roomId, m.user_id])).rows.length > 0;
       const online = this.isOnline(roomId, m.user_id) || presence;
       const isHost = m.user_id === r.host_id;
       return {
-        userId: m.user_id, username: m.username, displayName: m.display_name, avatarColor: m.avatar_color, isHost, ready: isHost ? true : m.ready, connection: online ? 'CONNECTED' : 'DISCONNECTED',
+        userId: m.user_id, username: m.username, displayName: m.display_name, avatarColor: m.avatar_color, avatarUrl: m.avatar_url, isHost, ready: isHost ? true : m.ready, connection: online ? 'CONNECTED' : 'DISCONNECTED',
         lobbyStatus: !online ? 'DISCONNECTED' : (isHost || m.ready) ? 'READY' : 'WAITING',
       };
     }));
@@ -181,11 +181,11 @@ export class Hub {
     await this.hint(roomId, 'room');
   }
 
-  async chatPosted(roomId: string, msg: { id: number; userId: string; username: string; displayName: string; avatarColor: string; body: string; createdAt: Date }) {
+  async chatPosted(roomId: string, msg: { id: number; userId: string; username: string; displayName: string; avatarColor: string; avatarUrl: string | null; body: string; createdAt: Date }) {
     await this.broadcastChat(roomId, msg);
     await this.hint(roomId, 'chat', msg);
   }
-  private async broadcastChat(roomId: string, msg: { id: number; userId: string; username: string; displayName: string; avatarColor: string; body: string; createdAt: Date | string }) {
+  private async broadcastChat(roomId: string, msg: { id: number; userId: string; username: string; displayName: string; avatarColor: string; avatarUrl: string | null; body: string; createdAt: Date | string }) {
     for (const userId of this.clients.get(roomId)?.keys() ?? []) {
       const blocked = (await this.db.query('SELECT 1 FROM blocks WHERE blocker_id=$1 AND blocked_id=$2', [userId, msg.userId])).rows.length > 0;
       if (!blocked) this.sendTo(roomId, userId, { t: 'chat', message: msg });

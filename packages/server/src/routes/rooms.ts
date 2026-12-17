@@ -35,14 +35,14 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
     try { room = await loadRoom(db, c.req.param('code')); }
     catch (e) { if (e instanceof ApiError) return c.json({ invite: { valid: false, code: e.code, message: e.message } }, 200); throw e; }
     const g = (await db.query(`SELECT g.slug, g.title, g.tagline, g.accent_hue, cr.display_name AS creator_name, cr.handle FROM games g JOIN creators cr ON cr.id=g.creator_id WHERE g.id=$1`, [room.game_id])).rows[0];
-    const host = (await db.query(`SELECT p.display_name, p.avatar_color FROM user_profiles p WHERE user_id=$1`, [room.host_id])).rows[0];
+    const host = (await db.query(`SELECT p.display_name, p.avatar_color, p.avatar_url FROM user_profiles p WHERE user_id=$1`, [room.host_id])).rows[0];
     const members = await activeMembers(db, room.id);
     const joinable = room.status === 'LOBBY' && members.length < room.max_players && !room.is_test;
     return c.json({ invite: {
       valid: true, code: room.code, joinable, status: room.status, seatsLeft: Math.max(0, room.max_players - members.length),
       reason: joinable ? null : room.is_test ? 'TEST_ROOM' : room.status !== 'LOBBY' ? 'ROOM_IN_PROGRESS' : 'ROOM_FULL',
       game: { slug: g.slug, title: g.title, tagline: g.tagline, accentHue: g.accent_hue, creatorName: g.creator_name, creatorHandle: g.handle },
-      host: { displayName: host.display_name, avatarColor: host.avatar_color },
+      host: { displayName: host.display_name, avatarColor: host.avatar_color, avatarUrl: host.avatar_url },
     } });
   });
 
@@ -69,11 +69,11 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
     const room = await requireMember(c.req.param('code'), u.id);
     const snap = await hub.snapshot(room.id);
     const msgs = await db.query(
-      `SELECT m.id, m.user_id, m.body, m.created_at, us.username, p.display_name, p.avatar_color FROM chat_messages m JOIN users us ON us.id=m.user_id JOIN user_profiles p ON p.user_id=us.id
+      `SELECT m.id, m.user_id, m.body, m.created_at, us.username, p.display_name, p.avatar_color, p.avatar_url FROM chat_messages m JOIN users us ON us.id=m.user_id JOIN user_profiles p ON p.user_id=us.id
        WHERE m.room_id=$1 AND NOT m.hidden AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.blocker_id=$2 AND b.blocked_id=m.user_id) ORDER BY m.id DESC LIMIT 50`, [room.id, u.id]);
     return c.json({
       room: snap, inviteLink: link(room.code),
-      messages: msgs.rows.reverse().map((m) => ({ id: m.id, userId: m.user_id, username: m.username, displayName: m.display_name, avatarColor: m.avatar_color, body: m.body, createdAt: m.created_at })),
+      messages: msgs.rows.reverse().map((m) => ({ id: m.id, userId: m.user_id, username: m.username, displayName: m.display_name, avatarColor: m.avatar_color, avatarUrl: m.avatar_url, body: m.body, createdAt: m.created_at })),
     });
   });
 
@@ -221,8 +221,8 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
     const s = screenMessage(body, terms);
     if (!s.ok) throw new ApiError(422, 'MESSAGE_REJECTED', REJECT_TEXT[s.reason ?? 'EMPTY']!, { reason: s.reason });
     const row = (await db.query<{ id: number; created_at: Date }>('INSERT INTO chat_messages (room_id, user_id, body) VALUES ($1,$2,$3) RETURNING id, created_at', [room.id, u.id, s.text])).rows[0]!;
-    const p = (await db.query<{ display_name: string; avatar_color: string }>('SELECT display_name, avatar_color FROM user_profiles WHERE user_id=$1', [u.id])).rows[0]!;
-    const msg = { id: row.id, userId: u.id, username: u.username, displayName: p.display_name, avatarColor: p.avatar_color, body: s.text, createdAt: row.created_at };
+    const p = (await db.query<{ display_name: string; avatar_color: string; avatar_url: string | null }>('SELECT display_name, avatar_color, avatar_url FROM user_profiles WHERE user_id=$1', [u.id])).rows[0]!;
+    const msg = { id: row.id, userId: u.id, username: u.username, displayName: p.display_name, avatarColor: p.avatar_color, avatarUrl: p.avatar_url, body: s.text, createdAt: row.created_at };
     await hub.chatPosted(room.id, msg);
     return c.json({ message: msg }, 201);
   });
@@ -234,7 +234,7 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
       `SELECT s.id, s.state, s.status, s.started_at, s.ended_at, g.slug, g.title, r.code, s.game_id, s.is_test FROM game_sessions s JOIN games g ON g.id=s.game_id JOIN game_rooms r ON r.id=s.room_id
        WHERE s.id::text=$1 AND EXISTS (SELECT 1 FROM game_players gp WHERE gp.session_id=s.id AND gp.user_id=$2)`, [c.req.param('id'), u.id])).rows[0];
     if (!s) throw new ApiError(404, 'SESSION_NOT_FOUND', 'We could not find that round.');
-    const players = (await db.query(`SELECT gp.user_id, gp.role, us.username, p.display_name, p.avatar_color FROM game_players gp JOIN users us ON us.id=gp.user_id JOIN user_profiles p ON p.user_id=us.id WHERE gp.session_id=$1`, [s.id])).rows;
+    const players = (await db.query(`SELECT gp.user_id, gp.role, us.username, p.display_name, p.avatar_color, p.avatar_url FROM game_players gp JOIN users us ON us.id=gp.user_id JOIN user_profiles p ON p.user_id=us.id WHERE gp.session_id=$1`, [s.id])).rows;
     const ended = s.status !== 'IN_PROGRESS';
     const view = viewFor(s.state, u.id);
     return c.json({
@@ -242,7 +242,7 @@ export function roomRoutes(db: Db, hub: Hub, cfg: Config) {
         id: s.id, status: s.status, roomCode: s.code, isTest: s.is_test, game: { slug: s.slug, title: s.title },
         durationMs: ended && s.ended_at ? new Date(s.ended_at).getTime() - new Date(s.started_at).getTime() : null,
         turnsUsed: s.state.history.length, outcome: ended ? s.state.outcome : null, simulated: true,
-        players: players.map((p) => ({ userId: p.user_id, username: p.username, displayName: p.display_name, avatarColor: p.avatar_color, role: ended || p.user_id === u.id ? p.role : null })),
+        players: players.map((p) => ({ userId: p.user_id, username: p.username, displayName: p.display_name, avatarColor: p.avatar_color, avatarUrl: p.avatar_url, role: ended || p.user_id === u.id ? p.role : null })),
         history: s.state.history, view,
       },
     });

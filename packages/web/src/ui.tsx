@@ -30,8 +30,9 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
   const id = useId();
   return <span className="tip" aria-describedby={id}>{children}<span role="tooltip" id={id} className="tip-body">{text}</span></span>;
 }
-export function Avatar({ name, color, size = 40 }: { name: string; color: string; size?: number }) {
-  return <span className="avatar" style={{ width: size, height: size, background: color, fontSize: size * 0.42 }} aria-hidden>{(name || '?').slice(0, 1).toUpperCase()}</span>;
+export function Avatar({ name, color, image, size = 40 }: { name: string; color: string; image?: string | null; size?: number }) {
+  const fallback = <span className="avatar-fallback" style={{ background: color, fontSize: size * 0.42 }}>{(name || '?').slice(0, 1).toUpperCase()}</span>;
+  return <span className="avatar" style={{ width: size, height: size, background: color }} aria-hidden>{image ? <img src={image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.removeAttribute('hidden'); }} /> : null}{image ? <span hidden>{fallback}</span> : fallback}</span>;
 }
 export function Badge({ children, tone = '' }: { children: ReactNode; tone?: 'success' | 'warning' | 'error' | 'info' | 'brand' | '' }) { return <span className={`badge ${tone}`}>{children}</span>; }
 /** Status badges never rely on colour alone: they always include text. */

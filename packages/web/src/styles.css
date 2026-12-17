@@ -91,7 +91,9 @@ p { margin: 0; } a { color: var(--secondary); text-underline-offset: 3px; } img,
 @media (min-width: 880px) { .scroller { grid-auto-columns: 280px; } }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--card-hover); color: var(--text-2); border: 1px solid var(--border); }
 .badge.success { color: var(--success); border-color: currentColor; } .badge.warning { color: var(--warning); border-color: currentColor; } .badge.error { color: var(--error); border-color: currentColor; } .badge.info { color: var(--info); border-color: currentColor; } .badge.brand { color: var(--primary); border-color: currentColor; }
-.avatar { display: inline-grid; place-items: center; border-radius: 50%; font-weight: 800; color: #14102b; flex: none; font-family: var(--font-display); }
+	.avatar { display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%; font-weight: 800; color: #14102b; flex: none; font-family: var(--font-display); }
+.avatar img, .avatar-fallback { width: 100%; height: 100%; display: grid; place-items: center; object-fit: cover; }
+.profile-photo-editor { display: flex; align-items: center; gap: var(--s4); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
 .tabs { display: flex; gap: var(--s1); overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: var(--s4); } .tab { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 12px 14px; min-height: 44px; font: 700 .95rem var(--font-body); cursor: pointer; white-space: nowrap; } .tab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--primary); }
 .chip { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: transparent; color: var(--text-2); font: 600 .875rem var(--font-body); cursor: pointer; min-height: 40px; } .chip[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 
