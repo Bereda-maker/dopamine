@@ -2193,3 +2193,22 @@ svg.pv { width: 100%; height: 100%; display: block; }
 .home-tool-links a > svg { color: var(--secondary); } .home-tool-links span { display: grid; gap: 2px; } .home-tool-links small { color: var(--muted); font-size: .7rem; line-height: 1.25; }
 @media (max-width: 760px) { .home-tool-strip { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .home-tool-links { grid-template-columns: 1fr; } .home-tool-links a { min-height: 60px; grid-template-columns: 24px 1fr; align-items: center; } }
+
+
+/* ===== Creator dashboard refresh ===== */
+.creator-dashboard-page { max-width: 1080px; margin: 0 auto; padding-block: var(--s2) var(--s7); }
+.creator-dashboard-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--s5); }
+.creator-dashboard-heading h1 { margin-top: 12px; font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -.05em; }
+.creator-dashboard-heading .lead { margin-top: 8px; max-width: 56ch; color: var(--text-2); }
+.creator-dashboard-heading .eyebrow { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+.creator-period-control { display: flex; align-items: center; gap: 9px; padding: 5px 5px 5px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.creator-period-control .select { width: auto; min-height: 38px; padding-block: 7px; border: 0; background: var(--card); border-radius: 999px; font-size: .82rem; }
+.creator-next-actions { display: grid; grid-template-columns: minmax(190px, .65fr) minmax(0, 1.35fr); gap: var(--s5); align-items: center; padding: clamp(18px, 3vw, 26px); border: 1px solid color-mix(in srgb, var(--secondary) 28%, var(--border)); border-radius: var(--r-lg); background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--secondary) 17%, transparent), transparent 32%), var(--surface); }
+.creator-next-actions > div:first-child { display: grid; gap: 6px; } .creator-next-actions > div:first-child > span { color: var(--secondary); font-weight: 800; letter-spacing: .12em; } .creator-next-actions h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); }
+.creator-action-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.creator-action-links a { display: grid; gap: 8px; min-height: 92px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); color: var(--text); background: var(--card); text-decoration: none; transition: transform .16s, border-color .16s, background .16s; }
+.creator-action-links a:hover { transform: translateY(-2px); border-color: var(--secondary); background: var(--card-hover); }
+.creator-action-links a > svg { color: var(--secondary); } .creator-action-links span { display: grid; gap: 2px; } .creator-action-links small { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+.creator-dashboard-page .metric-card { min-height: 178px; }
+@media (max-width: 760px) { .creator-dashboard-heading { align-items: start; flex-direction: column; gap: var(--s3); } .creator-period-control { align-self: flex-start; } .creator-next-actions { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .creator-action-links { grid-template-columns: 1fr; } .creator-action-links a { min-height: 62px; grid-template-columns: 24px 1fr; align-items: center; } }

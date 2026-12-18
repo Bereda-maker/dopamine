@@ -50,8 +50,8 @@ function Dashboard() {
   usePageTitle('Creator dashboard'); const [days, setDays] = useState(30);
   const s = useAsync(() => get(`/creator/dashboard?days=${days}`), [days]);
   return (
-    <div className="stack-lg">
-      <div className="row between"><h1>Dashboard</h1><div className="row"><label htmlFor="rng" className="small muted">Period</label><select id="rng" className="select" style={{ width: 'auto' }} value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></div></div>
+    <div className="creator-dashboard-page stack-lg">
+      <div className="creator-dashboard-heading"><div><span className="eyebrow"><Icon name="wand" size={15} /> Your creator cockpit</span><h1>Dashboard</h1><p className="lead">A clear view of what is moving, what needs attention, and where your next idea can go.</p></div><div className="creator-period-control"><label htmlFor="rng" className="small muted">Showing</label><select id="rng" className="select" value={days} onChange={(e) => setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></div></div>
       <Async state={s} skeleton={<CardSkeletons n={4} />}>{(d) => {
         const total = Object.values(d.gamesByStatus as Record<string, number>).reduce((a, b) => a + b, 0);
         if (total === 0) return <EmptyState title="Create your first game" body="Describe a game idea or build a map by hand, test it with a friend, then submit it for review." action={<LinkButton to="/creator/studio" variant="primary">Create with a prompt</LinkButton>} />;
@@ -61,6 +61,7 @@ function Dashboard() {
               <div><span className="workspace-kicker"><Icon name="wand" size={14} />CREATOR PULSE</span><h2>Your ideas are becoming playable.</h2><p>Keep the momentum going with a quick look at your games, players and next best action.</p></div>
               <LinkButton to="/creator/studio" variant="primary"><Icon name="plus" size={18} />Create a game</LinkButton>
             </section>
+            <section className="creator-next-actions"><div><span className="small muted">NEXT BEST MOVES</span><h2>Keep the loop moving.</h2></div><div className="creator-action-links"><Link to="/creator/games"><Icon name="gamepad" size={17} /><span><b>Review your games</b><small>Check versions and feedback</small></span></Link><Link to="/creator/studio"><Icon name="sparkles" size={17} /><span><b>Start an idea</b><small>Turn a prompt into a game</small></span></Link><Link to="/creator/statements"><Icon name="trophy" size={17} /><span><b>See your statements</b><small>Track simulated points</small></span></Link></div></section>
             <div className="grid-cards">
               {[['Sessions', d.current.sessions, d.previous.sessions, 'Rounds started. One player can start many.', 'gamepad'], ['Distinct players', d.current.distinctPlayers, d.previous.distinctPlayers, 'Different people who played.', 'users'], ['Returning players', d.current.returningPlayers, d.previous.returningPlayers, 'People who played on two or more days.', 'heart']].map(([l, c, p, h, icon]) => (
                 <div key={l as string} className="card metric-card stack-sm"><span className="metric-icon"><Icon name={icon as string} size={17} /></span><span className="small muted">{l}</span><b className="metric-value num">{c as number}</b><Delta cur={c as number} prev={p as number} /><span className="tiny muted">{h}</span></div>))}
