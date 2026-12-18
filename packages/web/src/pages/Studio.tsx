@@ -81,12 +81,12 @@ function Library() {
   const s = useAsync(() => get('/creator/games'), []); const [fb, setFb] = useState<any>(null);
   const act = async (fn: () => Promise<unknown>, ok: string) => { const r = await run(fn, ok); if (r !== undefined) s.reload(); };
   return (
-    <div className="stack-lg">
-      <div className="row between"><h1>My games</h1><LinkButton to="/creator/builder" variant="primary"><Icon name="plus" size={18} />New game</LinkButton></div>
+    <div className="creator-library-page stack-lg">
+      <header className="creator-library-heading"><div><span className="eyebrow"><Icon name="gamepad" size={15} /> Your game shelf</span><h1>My games</h1><p className="lead">Every idea, version, review, and release in one calm workspace.</p></div><LinkButton to="/creator/builder" variant="primary"><Icon name="plus" size={18} />New game</LinkButton></header>
       <Async state={s}>{(d) => d.games.length === 0 ? <EmptyState title="No games yet" body="Your drafts, submissions and published games will be listed here." action={<LinkButton to="/creator/builder" variant="primary">Create a game</LinkButton>} /> : (
         <div className="stack">{d.games.map((g: any) => (
-          <article key={g.id} className="card stack-sm">
-            <div className="row between"><h2 style={{ fontSize: '1.2rem' }}>{g.title}</h2><span className="row"><StatusBadge status={g.status} />{g.status === 'PUBLISHED' && <Link to={`/g/${g.slug}`} className="small">View public page</Link>}<Link to={`/creator/analytics/${g.id}`} className="small">Analytics</Link></span></div>
+          <article key={g.id} className="creator-game-card card stack-sm">
+            <div className="creator-game-card-head"><div><span className="small muted">GAME PROJECT</span><h2>{g.title}</h2><span className="tiny muted">{g.versions.length} version{g.versions.length === 1 ? '' : 's'} in your workspace</span></div><span className="creator-game-card-links"><StatusBadge status={g.status} />{g.status === 'PUBLISHED' && <Link to={`/g/${g.slug}`} className="small">View public page</Link>}<Link to={`/creator/analytics/${g.id}`} className="small">Analytics</Link></span></div>
             <div className="table-wrap"><table className="table"><thead><tr><th>Version</th><th>Status</th><th>Latest review</th><th>Actions</th></tr></thead><tbody>
               {g.versions.map((v: any) => (
                 <tr key={v.id}><td>v{v.number}{g.publishedVersionId === v.id && <> <Badge tone="success">Live</Badge></>}</td><td><StatusBadge status={v.status} /></td>

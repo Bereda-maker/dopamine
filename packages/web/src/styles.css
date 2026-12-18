@@ -2212,3 +2212,26 @@ svg.pv { width: 100%; height: 100%; display: block; }
 .creator-dashboard-page .metric-card { min-height: 178px; }
 @media (max-width: 760px) { .creator-dashboard-heading { align-items: start; flex-direction: column; gap: var(--s3); } .creator-period-control { align-self: flex-start; } .creator-next-actions { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .creator-action-links { grid-template-columns: 1fr; } .creator-action-links a { min-height: 62px; grid-template-columns: 24px 1fr; align-items: center; } }
+
+
+/* ===== Creator game library refresh ===== */
+.creator-library-page { max-width: 1080px; margin: 0 auto; padding-block: var(--s2) var(--s7); }
+.creator-library-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--s5); }
+.creator-library-heading h1 { margin-top: 12px; font-size: clamp(2.3rem, 5vw, 3.8rem); letter-spacing: -.05em; }
+.creator-library-heading .lead { margin-top: 8px; max-width: 52ch; color: var(--text-2); }
+.creator-library-heading .eyebrow { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+.creator-game-card { padding: clamp(18px, 3vw, 28px); background: linear-gradient(145deg, color-mix(in srgb, var(--secondary) 6%, var(--card)), var(--card)); }
+.creator-game-card-head { display: flex; align-items: start; justify-content: space-between; gap: var(--s4); padding-bottom: var(--s3); border-bottom: 1px solid var(--border); }
+.creator-game-card-head > div { display: grid; gap: 4px; } .creator-game-card-head > div > .small { color: var(--secondary); font-weight: 800; letter-spacing: .12em; } .creator-game-card h2 { font-size: clamp(1.25rem, 3vw, 1.7rem); }
+.creator-game-card-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.creator-game-card-links a { color: var(--secondary); text-decoration: none; font-weight: 700; } .creator-game-card-links a:hover { color: var(--text); }
+.creator-game-card .table-wrap { margin-inline: -4px; } .creator-game-card .table th { color: var(--muted); } .creator-game-card .table td:last-child { min-width: 270px; }
+.creator-game-card .table td .btn { white-space: nowrap; }
+@media (max-width: 760px) {
+  .creator-library-heading { align-items: start; flex-direction: column; gap: var(--s3); }
+  .creator-library-heading .btn { align-self: flex-start; }
+  .creator-game-card-head { flex-direction: column; }
+  .creator-game-card-links { justify-content: flex-start; }
+  .creator-game-card .table { min-width: 680px; }
+  .creator-game-card .table-wrap { overflow-x: auto; }
+}
